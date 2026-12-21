@@ -257,6 +257,11 @@ th:first-child,td:first-child{text-align:left}
 .cats{display:grid;gap:8px}.cats.c2,.cats.c4{grid-template-columns:1fr 1fr}.cats.c3,.cats.c5{grid-template-columns:1fr 1fr 1fr}
 .cats .btn{padding:10px 6px;font-size:14.5px;min-height:56px}
 .fb{min-height:24px}
+.mq{display:block;width:100%;text-align:center;font-size:17px;font-weight:600;line-height:1.55;padding:18px 14px;border-radius:16px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);margin:10px 0 12px}
+.mq .mtx{font-size:15px}.vfq{font-size:18px;margin:0}.vfr{margin:10px 0 0;font-size:20px}.vfr b{font-family:Sora}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.vs .mq{margin:6px 0;font-size:15px;cursor:pointer;border:0;min-height:120px}.vs .mq:hover{box-shadow:inset 0 0 0 2px var(--a2)}.vsx{font-family:Unbounded;font-weight:800;opacity:.6}
+@media(max-width:560px){.vs{grid-template-columns:1fr}.vsx{text-align:center}}
+.mmem .mc{font-size:11.5px;min-height:110px}.mmem .mc .mtx{font-size:10.5px}.mmem .mc.term.up,.mmem .mc.term.done{font-size:20px}
 .mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mc{position:relative;min-height:96px;border:0;border-radius:14px;cursor:pointer;background:var(--grad);color:#2a1406;padding:8px;font-size:12px;font-weight:700;line-height:1.25}
 .mc .fr{font-family:Unbounded;font-size:28px}.mc .bk2{display:none}
@@ -1650,6 +1655,125 @@ arbol:sv(`<circle cx="30" cy="100" r="6" fill="currentColor"/>${[[130,50,'A₁']
 campana:sv(`<path d="M20 175H305" stroke="currentColor" stroke-width="2" opacity=".55"/><path d="M20 172C90 170 110 30 162 30S235 170 305 172" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 172C90 170 110 30 162 30L162 175L20 175Z" fill="${A}" opacity=".35"/><line x1="162" y1="30" x2="162" y2="175" stroke="${B}" stroke-dasharray="4 4"/>${tx(162,192,'μ')}${tx(100,150,'0,5')}`)});}
 
 {const sj=SUBJECTS.find(x=>x.id==='macs');sj.title='Matemáticas CCSS II';sj.topics=REPASO.filter(r=>r.s==='macs').map(r=>({id:r.id,n:r.n,title:r.title,rep:r,intro:''}));}
+/* ============ JUEGOS DE MATEMÁTICAS ============ */
+/* Mini-cálculos por tema: {q: enunciado corto, a: resultado} */
+const pfx=(c,s,first)=>{const v=Math.abs(c),t=(v===1&&s?'':v)+s;return c<0?(first?'−':' − ')+t:(first?'':' + ')+t};
+const pq=cs=>{let o='',f=true;cs.forEach(([c,s])=>{if(!c)return;o+=pfx(c,s,f);f=false});return o||'0'};
+const dec=v=>n(v,3);
+const QG={
+m1:[
+ ()=>{const A=rm(2,2,-4,5);return{q:`|A| con A = ${mat(A)}`,a:det2(A)}},
+ ()=>{const A=rm(2,2,-3,4),B=rm(2,2,-3,4),i=R(0,1),j=R(0,1);return{q:`Elemento (${i+1},${j+1}) de A·B, con A = ${mat(A)}, B = ${mat(B)}`,a:mul(A,B)[i][j]}},
+ ()=>{const d=nz(-4,5),k=pick([2,-1,3,-2]);return{q:`A es 3×3 y |A| = ${d}. ¿|${k===-1?'−':k<0?'−'+(-k):k}A|?`,a:k*k*k*d}},
+ ()=>{const a=nz(-3,4),b=nz(-3,3),c=nz(-3,4),M=[[a,R(-4,5),R(-4,5)],[0,b,R(-4,5)],[0,0,c]];return{q:`|A| con A = ${mat(M)}`,a:a*b*c}},
+ ()=>{const d=pick([2,4,5,-2,-4,10]);return{q:`|A| = ${d}. ¿Cuánto vale |A⁻¹|?`,a:1/d}},
+ ()=>{const d=nz(-6,6);return{q:`|A| = ${d}. ¿Cuánto vale |Aᵗ|?`,a:d}}],
+m2:[
+ ()=>{let a,b,c,d;do{a=nz(-3,4);b=nz(-3,4);c=nz(-3,4);d=nz(-3,4)}while(a*d-b*c===0);const x=R(-4,5),y=R(-4,5),w=R(0,1);return{q:`${pq([[a,'x'],[b,'y']])} = ${a*x+b*y}<br>${pq([[c,'x'],[d,'y']])} = ${c*x+d*y}<br>¿Cuánto vale ${w?'y':'x'}?`,a:w?y:x}},
+ ()=>{const q=pick([1,2,3]),r=pick([2,4,6]),p=pick([1,2,3]),a=p*r/q;return Number.isInteger(a)?{q:`¿Para qué valor de a el sistema<br>${pq([[p,'x'],[1,'ay']])} = 1<br>${pq([[q,'x'],[r,'y']])} = 5<br>no es compatible determinado?`,a}:QG.m2[0]()},
+ ()=>{const x=R(-3,4),y=R(-3,4),z=R(-3,4),b=nz(-2,3),c=nz(-2,3);return{q:`x + y + z = ${x+y+z}<br>${pq([[1,'y'],[b,'z']])} = ${y+b*z}<br>${pq([[c,'z']])} = ${c*z}<br>¿Cuánto vale y?`,a:y}},
+ ()=>{const r=pick([2,3]);return{q:`Un sistema de 3 ecuaciones y 3 incógnitas con rango(A) = rango(A*) = ${r}. ¿Cuántos parámetros tiene la solución?`,a:3-r}}],
+m3:[
+ ()=>{const V=sshuf([[0,0],[R(2,6),0],[R(1,4),R(3,6)],[0,R(2,6)]],Math.random),a=R(1,5),b=R(1,5),F=V.map(([x,y])=>a*x+b*y);return{q:`Vértices: ${V.map(v=>`(${v})`).join(', ')}.<br>Máximo de F = ${pq([[a,'x'],[b,'y']])}`,a:Math.max(...F)}},
+ ()=>{const x=R(1,6),y=R(1,6),w=R(0,1);return{q:`Corte de x + y = ${x+y} y x − y = ${x-y}.<br>¿Coordenada ${w?'y':'x'}?`,a:w?y:x}},
+ ()=>{const V=[[0,0],[R(3,7),0],[R(2,4),R(2,5)],[0,R(3,6)]],a=R(1,4),b=R(1,4),F=V.map(([x,y])=>a*x+b*y);return{q:`Vértices: ${V.map(v=>`(${v})`).join(', ')}.<br>Mínimo de F = ${pq([[a,'x'],[b,'y']])} sin contar el (0,0)`,a:Math.min(...F.slice(1))}}],
+m4:[
+ ()=>{const d=pick([1,2,4,5]),a=d*nz(-3,3)*pick([1,1,0.5]);return{q:`lim<sub>x→∞</sub> (${pq([[a,'x²'],[R(-5,5),'x'],[R(1,9),'']])}) / (${pq([[d,'x²'],[R(1,9),'']])})`,a:a/d}},
+ ()=>{const c=R(1,6);return{q:`lim<sub>x→∞</sub> (${pq([[nz(-5,5),'x'],[R(1,9),'']])}) / (${pq([[c,'x²'],[1,'']])})`,a:0}},
+ ()=>{const c=nz(-5,5),b=R(1,6);return{q:`Asíntota vertical de f(x) = (x + ${b+Math.max(0,-c)+10}) / (x ${c<0?'+ '+(-c):'− '+c}). x = ?`,a:c}},
+ ()=>{const c=pick([1,2,4,5]),a=nz(-6,6);return{q:`Asíntota horizontal de f(x) = (${pq([[a,'x'],[R(1,5),'']])}) / (${pq([[c,'x'],[nz(-5,5),'']])}). y = ?`,a:a/c}},
+ ()=>{const c=nz(-4,5);return{q:`lim<sub>x→${c}</sub> (x² − ${c*c}) / (x ${c<0?'+ '+(-c):'− '+c})`,a:2*c}},
+ ()=>{const a=nz(-3,3),b=R(-5,5),c=R(-3,3);return{q:`lim<sub>x→${c}</sub> (${pq([[a,'x²'],[b,'x'],[1,'']])})`,a:a*c*c+b*c+1}}],
+m5:[
+ ()=>{const a=nz(-2,3),b=R(-4,4),c=R(-5,5),k=R(-2,3);return{q:`f(x) = ${pq([[a,'x³'],[b,'x²'],[c,'x']])}. ¿f′(${k})?`,a:3*a*k*k+2*b*k+c}},
+ ()=>{const a=nz(-3,3),x0=nz(-4,4);return{q:`¿En qué x tiene un extremo f(x) = ${pq([[a,'x²'],[-2*a*x0,'x'],[R(-5,5),'']])}?`,a:x0}},
+ ()=>{const b=R(-5,5),k=R(-3,3);return{q:`Pendiente de la tangente a f(x) = ${pq([[1,'x²'],[b,'x']])} en x = ${k}`,a:2*k+b}},
+ ()=>{const a=nz(-4,5);return{q:`f(x) = e<sup>${a===1?'':a===-1?'−':a}x</sup>. ¿f′(0)?`,a}},
+ ()=>{const k=pick([2,4,5,10]);return{q:`f(x) = ln x. ¿f′(${k})?`,a:1/k}},
+ ()=>{const a=nz(-3,3),b=R(-5,5);return{q:`f(x) = ${pq([[a,'x³'],[b,'x²']])}. ¿f″(1)?`,a:6*a+2*b}}],
+m6:[
+ ()=>{const a=pick([2,4,6]),b=R(1,4);return{q:`∫<sub>0</sub><sup>${b}</sup> ${a}x dx`,a:a*b*b/2}},
+ ()=>{const b=R(1,3);return{q:`∫<sub>0</sub><sup>${b}</sup> 3x² dx`,a:b**3}},
+ ()=>{const k=nz(-4,6),a=R(-2,2),b=a+R(1,4);return{q:`∫<sub>${a}</sub><sup>${b}</sup> ${k} dx`,a:k*(b-a)}},
+ ()=>{const b=R(1,4),c=R(-3,4);return{q:`∫<sub>0</sub><sup>${b}</sup> (${pq([[2,'x'],[c,'']])}) dx`,a:b*b+c*b}},
+ ()=>{const F=pick([[2,'x²'],[3,'x³']]),a=R(1,2),b=a+R(1,2);return{q:`Si F(x) = ${F[1]} es una primitiva de f, ¿∫<sub>${a}</sub><sup>${b}</sup> f(x) dx?`,a:b**F[0]-a**F[0]}},
+ ()=>{const b=pick([1,2,3]);return{q:`Área entre y = x², el eje X, x = 0 y x = ${b*1}. (Si sale decimal, con 2 decimales)`,a:b**3/3}}],
+m7:[
+ ()=>{const a=R(3,6)/10,b=R(2,5)/10,c=R(1,Math.min(a,b)*10-1)/10;return{q:`P(A) = ${dec(a)}, P(B) = ${dec(b)}, P(A∩B) = ${dec(c)}. ¿P(A∪B)?`,a:+(a+b-c).toFixed(2)}},
+ ()=>{const a=R(1,9)/10;return{q:`P(A) = ${dec(a)}. ¿P(Ā)?`,a:+(1-a).toFixed(2)}},
+ ()=>{const a=pick([.2,.4,.5,.6,.8]),b=pick([.2,.3,.5]);return{q:`A y B independientes, P(A) = ${dec(a)}, P(B) = ${dec(b)}. ¿P(A∩B)?`,a:+(a*b).toFixed(3)}},
+ ()=>{const b=pick([.2,.4,.5,.8]),r=pick([.25,.5,.75]);return{q:`P(A∩B) = ${dec(b*r)}, P(B) = ${dec(b)}. ¿P(A|B)?`,a:r}},
+ ()=>{const t=pick([[2,1/6,'un 2'],[3,0.5,'un número par'],[4,0.5,'más de 3'],[5,1/3,'múltiplo de 3']]);return{q:`Lanzamos un dado. ¿P(sacar ${t[2]})? (2 decimales)`,a:t[1]}},
+ ()=>{const a=pick([.3,.4,.5,.6]),ab=pick([.1,.2]),nb=+(1-ab/a).toFixed(3);return{q:`P(A) = ${dec(a)}, P(A∩B) = ${dec(ab)}. ¿P(B̄|A)? (2 decimales)`,a:nb}}],
+m8:[
+ ()=>{const s=pick([2,4,5,10]),m=R(5,20)*5,z=pick([-2,-1.5,-1,-0.5,0.5,1,1.5,2]);return{q:`X ~ N(${m}, ${s}). Tipifica x = ${m+z*s}: z = ?`,a:z}},
+ ()=>{const N=pick([10,20,50,100]),p=pick([.1,.2,.3,.5]);return{q:`X ~ B(${N}, ${dec(p)}). ¿Media?`,a:N*p}},
+ ()=>{const N=pick([10,20,50,100]),p=pick([.1,.2,.5]);return{q:`X ~ B(${N}, ${dec(p)}). ¿Varianza?`,a:+(N*p*(1-p)).toFixed(2)}},
+ ()=>{const t=pick([[1,.8413],[1.5,.9332],[2,.9772],[0.5,.6915]]);return{q:`P(Z ≤ ${dec(t[0])}) = ${dec(t[1])}. ¿P(Z ≥ ${dec(t[0])})?`,a:+(1-t[1]).toFixed(4)}},
+ ()=>{const t=pick([[1,.8413],[1.5,.9332],[2,.9772]]);return{q:`P(Z ≤ ${dec(t[0])}) = ${dec(t[1])}. ¿P(Z ≤ −${dec(t[0])})?`,a:+(1-t[1]).toFixed(4)}},
+ ()=>{const m=R(10,30)*5,s=pick([2,4,5,10]),z=pick([1,2,-1,1.5]);return{q:`X ~ N(${m}, ${s}). ¿Qué valor x tiene z = ${dec(z)}?`,a:m+z*s}}],
+m9:[
+ ()=>{const s=pick([6,10,12,20,30]),k=pick([4,9,16,25,36,100]);return{q:`σ = ${s}, n = ${k}. ¿Desviación típica de la media muestral, σ/√n?`,a:s/Math.sqrt(k)}},
+ ()=>{const c=R(20,80),e=pick([1,2,2.5,3,4]);return{q:`Intervalo de confianza (${dec(c-e)}, ${dec(c+e)}). ¿Media muestral?`,a:c}},
+ ()=>{const c=R(20,80),e=pick([1,1.5,2,3,4]);return{q:`Intervalo de confianza (${dec(c-e)}, ${dec(c+e)}). ¿Error máximo?`,a:e}},
+ ()=>{const s=pick([4,5,10,20]),k=pick([16,25,100,400]);return{q:`Nivel 95 % (z = 1,96), σ = ${s}, n = ${k}. ¿Error máximo? (2 decimales)`,a:+(1.96*s/Math.sqrt(k)).toFixed(2)}},
+ ()=>{const z=2,s=pick([5,10,20]),E=pick([1,2,5]).valueOf();return s%E===0||(z*s/E)%1===0?{q:`Con z = 2, σ = ${s} y error E = ${E}: n = (z·σ/E)². ¿n?`,a:(z*s/E)**2}:QG.m9[0]()},
+ ()=>{const t=pick([[90,1.645],[95,1.96],[99,2.575]]);return{q:`Valor crítico z<sub>α/2</sub> para un nivel de confianza del ${t[0]} %`,a:t[1]}}]
+};
+/* Verdadero/falso de teoría por tema: [frase, ¿verdadera?] */
+const TFC={
+m1:[['El producto de matrices es conmutativo',0],['Si |A| = 0, A no tiene inversa',1],['(A·B)ᵗ = Bᵗ·Aᵗ',1],['Solo se pueden sumar matrices de la misma dimensión',1],['Si cambiamos dos filas, el determinante cambia de signo',1],['Una matriz 2×3 tiene determinante',0]],
+m2:[['Si rango(A) ≠ rango(A*), el sistema es incompatible',1],['Un sistema homogéneo siempre es compatible',1],['Un sistema compatible indeterminado tiene una única solución',0],['Si |A| ≠ 0 en un sistema 3×3, es compatible determinado',1],['Para discutir un sistema es obligatorio usar Gauss',0]],
+m3:[['El óptimo de una función lineal se alcanza en un vértice de la región factible',1],['La región factible siempre está acotada',0],['Si dos vértices dan el mismo máximo, hay infinitas soluciones en ese lado',1],['Las restricciones x ≥ 0, y ≥ 0 dejan la región en el primer cuadrante',1]],
+m4:[['Una función polinómica es continua en todo ℝ',1],['Una función puede cortar a su asíntota horizontal',1],['Si existe asíntota horizontal en +∞, no hay oblicua en +∞',1],['0/0 siempre vale 0',0],['Si los límites laterales son distintos, el límite no existe',1]],
+m5:[['Si f′(a) = 0, en x = a hay siempre un extremo',0],['Si f′ > 0 en un intervalo, f es creciente en él',1],['La derivada de eˣ es eˣ',1],['La derivada de ln x es 1/x',1],['Si f″(a) > 0 y f′(a) = 0, en a hay un máximo',0],['Toda función derivable es continua',1]],
+m6:[['∫ eˣ dx = eˣ + C',1],['La integral definida siempre da el área',0],['∫ 1/x dx = ln|x| + C',1],['∫ₐᵃ f(x) dx = 0',1],['La integral de una suma es la suma de las integrales',1]],
+m7:[['Dos sucesos incompatibles no pueden ocurrir a la vez',1],['Incompatibles e independientes significan lo mismo',0],['P(A) + P(Ā) = 1',1],['Una probabilidad puede valer 1,2',0],['Si A y B son independientes, P(A|B) = P(A)',1]],
+m8:[['La normal es simétrica respecto a su media',1],['En una normal, P(X = a) = 0',1],['P(Z ≤ 0) = 0,5',1],['La binomial sirve para variables continuas',0],['Si σ aumenta, la campana se hace más estrecha',0]],
+m9:[['Al aumentar n, el error disminuye',1],['Al aumentar el nivel de confianza, el intervalo se estrecha',0],['La media muestral es el centro del intervalo',1],['Para reducir el error a la mitad hay que cuadruplicar n',1],['En el muestreo estratificado se reparte la muestra entre grupos',1]]
+};
+const mq=u=>{for(let t=0;t<20;t++){const x=pick(QG[u])();if(x&&x.a!=null&&isFinite(x.a))return x}return QG.m1[0]()};
+const numIn=v=>{v=String(v).trim().replace(/−/g,'-').replace(/\s/g,'').replace(',','.');if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(v)){const [a,b]=v.split('/').map(Number);return a/b}return v===''?NaN:Number(v)};
+const okNum=(v,a)=>Math.abs(v-a)<=Math.max(0.006,Math.abs(a)*0.005);
+const fakeOf=a=>{if(Number.isInteger(a)&&Math.abs(a)>=1)return pick([a+pick([1,-1,2,-2,3]),-a,a+pick([10,-10])]);for(let t=0;t<20;t++){const f=+(a+pick([.1,-.1,.05,-.05,.2,-.2,.5,-.5])).toFixed(3);if(!okNum(f,a)&&(a<0||a>1||(f>=0&&f<=1)))return f}return a+1};
+const endScore=(el,u,k,title,pts,msg,again)=>{clearG();const rec=!(S.best[u+k]>=pts);if(rec){S.best[u+k]=pts;save()}el.innerHTML=gHead(title)+`<div class="big">${pts}</div><p class="lead">${msg} · récord ${S.best[u+k]}</p><button class="btn" id="gagain">Jugar otra vez</button>`;$('gagain').onclick=again;if(rec&&pts>0)say('record')};
+const timer=(sec,onTick,onEnd)=>{let left=sec;clearG();GT=setInterval(()=>{left--;onTick(left);if(left<=0)onEnd()},1000)};
+/* 1. Cálculo relámpago */
+function gRayo(el,u){const T='Cálculo relámpago',SEC=90;let pts=0,streak=0,ok=0,left=SEC,cur,fails=[];
+  const tick=l=>{left=l;const b=$('tl');if(b)b.style.width=l/SEC*100+'%'};
+  const draw=(fb='')=>{cur=mq(u);el.innerHTML=gHead(T,`<span class="cnt">${pts} pts</span>`)+`<div class="bar"><i id="tl" style="width:${left/SEC*100}%"></i></div><p class="lead fb">${fb||'Escribe el resultado. Decimales con coma; también vale 1/2.'}</p><div class="mq">${cur.q}</div><form class="rform" id="qf"><input id="qa" inputmode="decimal" autocomplete="off" placeholder="Resultado" aria-label="Resultado"><button class="btn">OK</button></form><button class="btn ghost" id="qs">Saltar (−2)</button>`;
+   $('qf').onsubmit=e=>{e.preventDefault();const v=numIn($('qa').value);if(isNaN(v))return;if(okNum(v,cur.a)){ok++;streak++;pts+=10+Math.min(streak-1,5)*2;draw(`<span class="good">✓ ${streak>1?'Racha x'+streak:'¡Bien!'}</span>`)}else{streak=0;pts=Math.max(0,pts-3);fails.push(cur);draw(`<span class="bad">✗ Era ${dec(cur.a)}</span>`)}};
+   $('qs').onclick=()=>{streak=0;pts=Math.max(0,pts-2);draw(`<span class="bad">Saltada: era ${dec(cur.a)}</span>`)};$('qa').focus({preventScroll:true})};
+  el.innerHTML=gHead(T)+`<p class="lead">${SEC} segundos de cálculos rápidos del tema. Ten papel a mano. +10 por acierto y bonus por racha.</p><button class="btn" id="gs">Empezar</button>`;
+  $('gs').onclick=()=>{timer(SEC,tick,()=>endScore(el,u,'rayo',T,pts,`${ok} aciertos`,()=>gRayo(el,u)));draw()}}
+/* 2. Verdadero o falso */
+function gVF(el,u){const T='¿Verdadero o falso?',SEC=60;let pts=0,streak=0,left=SEC,cur;
+  const tick=l=>{left=l;const b=$('tl');if(b)b.style.width=l/SEC*100+'%'};
+  const make=()=>{if(Math.random()<.35&&TFC[u]){const t=pick(TFC[u]);return{h:`<p class="vfq">${t[0]}</p>`,v:!!t[1],e:t[1]?'Era verdadero':'Era falso'}}const x=mq(u),tr=Math.random()<.5,sh=tr?x.a:fakeOf(x.a);return{h:`${x.q}<p class="vfr">= <b>${dec(sh)}</b></p>`,v:tr||okNum(sh,x.a),e:`Era ${dec(x.a)}`}};
+  const draw=(fb='')=>{cur=make();el.innerHTML=gHead(T,`<span class="cnt">${pts} pts</span>`)+`<div class="bar"><i id="tl" style="width:${left/SEC*100}%"></i></div><p class="lead fb">${fb||'Cálculos y teoría. +10, bonus por racha, −5 si fallas.'}</p><div class="mq">${cur.h}</div><div class="cats c2"><button class="btn ghost" data-v="1">Verdadero</button><button class="btn ghost" data-v="0">Falso</button></div>`;
+   el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const good=(b.dataset.v==='1')===cur.v;if(good){streak++;pts+=10+Math.min(streak-1,5)*2}else{streak=0;pts=Math.max(0,pts-5)}draw(good?`<span class="good">✓ ${streak>1?'Racha x'+streak:''}</span>`:`<span class="bad">✗ ${cur.e}</span>`)})};
+  el.innerHTML=gHead(T)+`<p class="lead">${SEC} segundos. ¿El resultado o la frase es cierta? Decide rápido.</p><button class="btn" id="gs">Empezar</button>`;
+  $('gs').onclick=()=>{timer(SEC,tick,()=>endScore(el,u,'vf',T,pts,'puntos',()=>gVF(el,u)));draw()}}
+/* 3. ¿Cuál es mayor? */
+function gMayor(el,u){const T='¿Cuál es mayor?',SEC=75;let pts=0,streak=0,left=SEC,A,B;
+  const tick=l=>{left=l;const b=$('tl');if(b)b.style.width=l/SEC*100+'%'};
+  const draw=(fb='')=>{let t=0;do{A=mq(u);B=mq(u);t++}while(t<15&&okNum(A.a,B.a));
+   el.innerHTML=gHead(T,`<span class="cnt">${pts} pts</span>`)+`<div class="bar"><i id="tl" style="width:${left/SEC*100}%"></i></div><p class="lead fb">${fb||'Toca la que da un resultado mayor.'}</p><div class="vs"><button class="mq pickq" data-w="a">${A.q}</button><span class="vsx">vs</span><button class="mq pickq" data-w="b">${B.q}</button></div><button class="btn ghost" data-w="=">Valen lo mismo</button>`;
+   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,good=w==='='?okNum(A.a,B.a):w==='a'?A.a>B.a&&!okNum(A.a,B.a):B.a>A.a&&!okNum(A.a,B.a);if(good){streak++;pts+=10+Math.min(streak-1,5)*2}else{streak=0;pts=Math.max(0,pts-5)}draw(`<span class="${good?'good':'bad'}">${good?'✓':'✗'} ${dec(A.a)} frente a ${dec(B.a)}</span>`)})};
+  el.innerHTML=gHead(T)+`<p class="lead">${SEC} segundos. Te salen dos cálculos: calcula (o estima) y elige el mayor.</p><button class="btn" id="gs">Empezar</button>`;
+  $('gs').onclick=()=>{timer(SEC,tick,()=>endScore(el,u,'mayor',T,pts,'puntos',()=>gMayor(el,u)));draw()}}
+/* 4. Memory de cálculo */
+function gMemo(el,u){const T='Memory de cálculo';const set=[],seen=[];let t=0;while(set.length<6&&t<200){t++;const x=mq(u);if(!seen.some(a=>okNum(a,x.a))){seen.push(x.a);set.push(x)}}
+  const cards=shuffle(set.flatMap((p,k)=>[{k,t:p.q},{k,t:dec(p.a),res:1}]));let open=[],found=0,moves=0,lock=false;const t0=Date.now();
+  el.innerHTML=gHead(T,`<span class="cnt" id="pm">0 movimientos</span>`)+`<p class="lead">Une cada cálculo con su resultado.</p><div class="mem mmem">${cards.map((c,j)=>`<button class="mc${c.res?' term':''}" data-j="${j}" aria-label="Carta ${j+1}"><span class="fr">?</span><span class="bk2">${c.t}</span></button>`).join('')}</div>`;
+  el.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);if(open.length<2)return;moves++;$('pm').textContent=moves+' movimientos';const [a,c]=open;
+   if(cards[a.dataset.j].k===cards[c.dataset.j].k){a.classList.add('done');c.classList.add('done');open=[];found++;if(found===6){const s=Math.round((Date.now()-t0)/1000),sc=Math.max(0,1000-moves*15-s*2);setTimeout(()=>endScore(el,u,'memo',T,sc,`${moves} movimientos en ${s} s`,()=>gMemo(el,u)),600)}}
+   else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];lock=false},1400)}})}
+Object.assign(GFN,{rayo:gRayo,vf:gVF,mayor:gMayor,memo:gMemo});
+const MGAMES=[['rayo','Cálculo relámpago','90 segundos de cálculos rápidos con datos que cambian','#ff7a4d,#ffb547'],['vf','¿Verdadero o falso?','Resultados y teoría: decide en un segundo','#8f6bff,#c99bff'],['mayor','¿Cuál es mayor?','Dos cálculos frente a frente: elige el más grande','#21c38a,#9be15d'],['memo','Memory de cálculo','Une cada operación con su resultado','#3d8bff,#7cd3ff']];
+Object.assign(GICON,{rayo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',vf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12l4 4 6-8"/><path d="M15 9l6 6M21 9l-6 6"/></svg>',mayor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 6l8 6-8 6"/></svg>',memo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/><path d="M6 9h2M16 14h2"/></svg>'});
+const gamesOf=r=>(r.s==='macs')?MGAMES:GAMES.filter(g=>g[0]!=='clasi'||CLAS[r.id]);
+const gamesTxt=()=>S.subj==='macs'?'Cálculo relámpago, verdadero o falso y más':'Pasapalabra, millonario, clasifica y parejas';
 /* ============ EN LÍNEA: CLASE, RANKING Y PANEL DEL PROFE ============ */
 const SUPA={url:'https://iudfhgxbprvoxvlprque.supabase.co',key:'sb_publishable_FlG55ZO4r5C3rDj6u7pxwg_yx_Iz67p'};
 const online=()=>SUPA.url.startsWith('https://');
@@ -1775,7 +1899,7 @@ const V={
   <section class="hero sm"><p class="kick">${m.lvl}</p><h2>${m.full}</h2></section>
   <button class="subj repcard" data-go="repaso"><span class="tag">Modo repaso</span><b>Repasamos</b><span class="meta">Lo más importante de cada tema, en diapositivas <span class="go">Empezar ${ICON.arrow}</span></span></button>
   <button class="subj bankcard" data-go="bancos"><span class="tag">Practica</span><b>Banco de ejercicios</b><span class="meta">${subReps().reduce((a,r)=>a+BANK[r.id].length,0)} ejercicios tipo PAU <span class="go">Practicar ${ICON.arrow}</span></span></button>
-  <div class="duo"><button class="subj small gamecard" data-go="jtemas"><span class="tag">Jugar</span><b>Juegos</b><span class="meta">Pasapalabra, millonario y más</span></button><button class="subj small retocard" data-go="reto"><span class="tag">Hoy</span><b>Reto del día</b><span class="meta">${(()=>{try{return JSON.parse(localStorage.getItem(retoKey())||'{}')[todayKey()]?'Hecho ✓':'Sin jugar'}catch(e){return ''}})()}</span></button></div>
+  <div class="duo"><button class="subj small gamecard" data-go="jtemas"><span class="tag">Jugar</span><b>Juegos</b><span class="meta">${S.subj==='macs'?'Cálculo relámpago, memory y más':'Pasapalabra, millonario y más'}</span></button><button class="subj small retocard" data-go="reto"><span class="tag">Hoy</span><b>Reto del día</b><span class="meta">${(()=>{try{return JSON.parse(localStorage.getItem(retoKey())||'{}')[todayKey()]?'Hecho ✓':'Sin jugar'}catch(e){return ''}})()}</span></button></div>
   <h3 class="label">${S.subj==="macs"?"Temas":"Temas del libro"}</h3>
   <div class="list">${s.topics.map(t=>`<button class="item" data-topic="${t.id}"><span class="num on">${t.n}</span><div><b>${t.title}</b><span>${t.rep?t.rep.bloque:''}${t.gens?' · Apuntes, ejercicios, test y juegos':' · Repaso en diapositivas'}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
  repaso(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}
@@ -1792,7 +1916,7 @@ const V={
  slides(){const r=repOf(S.rep);return `${topBar()}${backBtn(S.repFrom||'repaso',S.repFrom==='topic'?r.title:'Temas')}
   <div class="deck" id="deck" tabindex="0" aria-label="Diapositivas del tema ${r.n}"></div>
   <div class="deckbar"><button class="nav" id="prev" aria-label="Anterior">${ICON.arrow}</button><div class="prog"><i id="pbar"></i></div><span class="cnt" id="cnt"></span><button class="nav nx" id="next" aria-label="Siguiente">${ICON.arrow}</button></div>`},
- topic(){const t=topic();const repTile=`<button class="tilebtn" data-rep="${t.rep.id}" data-from="topic">${tile('repasar','#ff7a4d,#ffb547')}<b>Repasamos</b><span>Lo más importante en diapositivas</span></button><button class="tilebtn" data-bank="${t.rep.id}" data-from="topic">${tile('ejercicios','#8f6bff,#c99bff')}<b>Banco de ejercicios</b><span>${BANK[t.rep.id].length} ejercicios tipo PAU</span></button><button class="tilebtn" data-jt="${t.rep.id}" data-from="topic">${tile('juegos','#3d8bff,#7cd3ff')}<b>Juegos</b><span>Pasapalabra, millonario, clasifica y parejas</span></button>`;return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}
+ topic(){const t=topic();const repTile=`<button class="tilebtn" data-rep="${t.rep.id}" data-from="topic">${tile('repasar','#ff7a4d,#ffb547')}<b>Repasamos</b><span>Lo más importante en diapositivas</span></button><button class="tilebtn" data-bank="${t.rep.id}" data-from="topic">${tile('ejercicios','#8f6bff,#c99bff')}<b>Banco de ejercicios</b><span>${BANK[t.rep.id].length} ejercicios tipo PAU</span></button><button class="tilebtn" data-jt="${t.rep.id}" data-from="topic">${tile('juegos','#3d8bff,#7cd3ff')}<b>Juegos</b><span>${gamesTxt()}</span></button>`;return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}
   <section class="hero sm"><p class="kick">Tema ${t.n} · ${t.rep.bloque}</p><h2>${t.title}</h2>${t.intro?`<p class="lead">${t.intro}</p>`:''}</section>
   <div class="grid">${repTile}${t.gens?SECTIONS.filter(x=>x[0]!=='juegos').map(([k,l,d,c])=>`<button class="tilebtn" data-go="${k}">${tile(k,c)}<b>${l}</b><span>${d}</span></button>`).join(''):''}</div>
   ${t.gens?'':'<p class="note">Apuntes y test de este tema: muy pronto.</p>'}`},
@@ -1806,9 +1930,9 @@ const V={
  test(){const t=topic();return `${topBar()}${backBtn('topic',t.title)}<section class="hero sm"><p class="kick">Récord: ${S.best[t.id+'test']??'—'} / 10</p><h2>Test rápido</h2></section><div id="tbody" class="sec"></div>`},
  tarjetas(){const t=topic();return `${topBar()}${backBtn('topic',t.title)}<section class="hero sm"><p class="kick">${t.title}</p><h2>Tarjetas</h2></section><div id="fbody" class="sec"></div>`},
  juegos(){const r=repOf(S.jt||topic().rep.id);return `${topBar()}${backBtn(S.jFrom||'topic',S.jFrom==='jtemas'?'Temas':r.title)}<section class="hero sm"><p class="kick">Tema ${r.n} · Juegos</p><h2>${r.title}</h2></section>
-  <div class="list">${GAMES.filter(g=>g[0]!=='clasi'||CLAS[r.id]).map(([k,l,d,c])=>`<button class="item" data-game="${k}"><span class="ic" style="--g:linear-gradient(135deg,${c})">${GICON[k]}</span><div><b>${l}</b><span>${d}${S.best[r.id+k]!=null?' · Récord: '+(k==='millo'?n(S.best[r.id+k],0)+' €':S.best[r.id+k]):''}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
+  <div class="list">${gamesOf(r).map(([k,l,d,c])=>`<button class="item" data-game="${k}"><span class="ic" style="--g:linear-gradient(135deg,${c})">${GICON[k]}</span><div><b>${l}</b><span>${d}${S.best[r.id+k]!=null?' · Récord: '+(k==='millo'?n(S.best[r.id+k],0)+' €':S.best[r.id+k]):''}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
  jtemas(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}<section class="hero sm"><p class="kick">Juegos</p><h2>¿De qué tema jugamos?</h2></section>
-  <div class="list">${subReps().map(r=>`<button class="item" data-jt="${r.id}" data-from="jtemas"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>Pasapalabra, millonario, clasifica y parejas</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
+  <div class="list">${subReps().map(r=>`<button class="item" data-jt="${r.id}" data-from="jtemas"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>${gamesTxt()}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
  jugar(){const r=repOf(S.jt);return `${topBar()}${backBtn('juegos','Juegos')}<div class="card game2" id="gbox"></div>`},
  reto(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}<section class="hero sm"><p class="kick">Reto del día</p><h2>Un reto nuevo cada día</h2></section><div id="yo"></div><div class="card game2" id="gbox"></div><div id="rank"></div>`},
  retomates(){S.subj='macs';return V.reto()},
