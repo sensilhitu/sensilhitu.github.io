@@ -1224,7 +1224,9 @@ function gPares(el,u){const set=shuffle(GLOS[u]).slice(0,6),cards=shuffle(set.fl
 const GFN={rosco:gRosco,millo:gMillo,clasi:gClasi,pares:gPares};
 /* --- Reto diario --- */
 const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function retoDe(key){const seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),rnd=mulberry(seed);const dayN=Math.floor(new Date(key+'T12:00:00').getTime()/864e5);const u=REPASO[dayN%REPASO.length].id;
+/* Temas que entran en el reto del día (añadir según se vayan dando) */
+const RETO_TEMAS=['u1','u2','u3','u4','u9','u10','u11'];
+function retoDe(key){const seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),rnd=mulberry(seed);const dayN=Math.floor(new Date(key+'T12:00:00').getTime()/864e5);const u=RETO_TEMAS[dayN%RETO_TEMAS.length];
   const qs=sshuf(mcqs(u,rnd),rnd).slice(0,6).map(q=>({...q,o:sshuf(q.o.map((x,j)=>({x,ok:j===q.c})),rnd)}));
   const cl=sshuf(CLAS[u].it,rnd).slice(0,4).map(([x,c])=>({q:`Clasifica: «${x}» (${CLAS[u].t.replace(/[¿?]/g,'')})`,o:sshuf(CLAS[u].cats.map(k=>({x:k,ok:k===c})),rnd).slice(0,4)}));
   cl.forEach(q=>{if(!q.o.some(x=>x.ok))q.o[0]={x:CLAS[u].it.find(z=>q.q.includes(z[0]))[1],ok:true}});
