@@ -282,6 +282,14 @@ th:first-child,td:first-child{text-align:left}
 .rk li:nth-child(1) .pos{color:#ffd24d}.rk li.empty{color:var(--mute);justify-content:center}
 code{font-size:13px;background:var(--card2);padding:2px 6px;border-radius:6px}
 </style>
+<style>
+.mathcard{background:linear-gradient(140deg,#6b4dff,#8f6bff 55%,#c99bff);color:#140a33;box-shadow:0 24px 50px -22px rgba(107,77,255,.7)}
+.mathcard .go{background:#140a33;color:#e4d6ff}.mathcard .tag{background:rgba(20,10,51,.14)}
+.mtx{display:inline-grid;column-gap:14px;row-gap:2px;vertical-align:middle;font-weight:700;padding:2px 8px!important;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:0 4px;margin:2px}
+.mtx span{text-align:center;white-space:nowrap}
+.big2{font-size:19px;font-weight:700}
+sup{line-height:0}
+</style>
 <script>
 {
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -618,8 +626,9 @@ slides:[
 ]});
 
 /* ============ MODO REPASO ============ */
-{const sj=SUBJECTS.find(s=>s.id==='edmn');sj.topics=REPASO.map(r=>r.id==='u4'?Object.assign(fp,{n:4,rep:r}):{id:r.id,n:r.n,title:r.title,rep:r,intro:''});}
+{const sj=SUBJECTS.find(s=>s.id==='edmn');sj.topics=REPASO.filter(r=>!r.s).map(r=>r.id==='u4'?Object.assign(fp,{n:4,rep:r}):{id:r.id,n:r.n,title:r.title,rep:r,intro:''});}
 const repOf=id=>REPASO.find(r=>r.id===id)||REPASO[0];
+const subReps=()=>REPASO.filter(r=>(r.s||'edmn')===S.subj);
 const TIPIMG=['senala','piensa','saluda'];
 function buildDeck(r){
   const out=[{cover:1}];let ti=0;
@@ -1117,7 +1126,7 @@ function exInto(el,g,ok){const e=g.make(),p='x'+(++exN);
   el.innerHTML=`<div class="stmt">${e.stmt}</div>${e.asks.map((a,i)=>`<div class="ask"><label for="${p}${i}">${a.l}</label><div>${a.choice?`<select id="${p}${i}"><option value="">Elige…</option>${a.choice.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="${p}${i}" inputmode="decimal" autocomplete="off">`}<span class="mk" id="${p}m${i}"></span></div></div>`).join('')}
   <div class="row"><button class="btn" data-k="chk">Comprobar</button><button class="btn ghost" data-k="sol">Ver solución</button></div><button class="btn ghost" data-k="new">Otro con datos nuevos</button><p class="msg"></p><div class="sol" hidden>${e.sol}</div>`;
   const q=s=>el.querySelector(s);
-  q('[data-k=chk]').onclick=()=>{if(e.asks.every((a,i)=>!$(p+i).value.trim())){say('ejercicios','Primero escribe tus resultados y luego compruebo.');return}let c=0;e.asks.forEach((a,i)=>{const v=$(p+i).value;let g2;if(a.choice)g2=v===a.a;else{const x=parseNum(v);g2=isFinite(x)&&Math.abs(x-a.a)<=Math.max(0.011,Math.abs(a.a)*0.005)}c+=g2;const m=$(p+'m'+i);m.textContent=g2?'✓':'✗';m.className='mk '+(g2?'good':'bad')});
+  q('[data-k=chk]').onclick=()=>{if(e.asks.every((a,i)=>!$(p+i).value.trim())){say('ejercicios','Primero escribe tus resultados y luego compruebo.');return}let c=0;e.asks.forEach((a,i)=>{const v=$(p+i).value;let g2;if(a.choice)g2=v===a.a;else{const x=parseNum(v);g2=isFinite(x)&&Math.abs(x-a.a)<=Math.max(0.006,Math.abs(a.a)*0.005)}c+=g2;const m=$(p+'m'+i);m.textContent=g2?'✓':'✗';m.className='mk '+(g2?'good':'bad')});
     const all=c===e.asks.length;q('.msg').textContent=all?'¡Todo bien! Lee la interpretación: en la PAU también puntúa.':`${c} de ${e.asks.length} correctas.`;if(all){q('.sol').hidden=false;ok&&ok()}say(all?'right':'wrong')};
   q('[data-k=sol]').onclick=()=>{q('.sol').hidden=!q('.sol').hidden};
   q('[data-k=new]').onclick=()=>exInto(el,g,ok);
@@ -1225,25 +1234,422 @@ const GFN={rosco:gRosco,millo:gMillo,clasi:gClasi,pares:gPares};
 /* --- Reto diario --- */
 const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 /* Temas que entran en el reto del día (añadir según se vayan dando) */
-const RETO_TEMAS=['u1','u2','u3','u4','u9','u10','u11'];
-function retoDe(key){const seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),rnd=mulberry(seed);const dayN=Math.floor(new Date(key+'T12:00:00').getTime()/864e5);const u=RETO_TEMAS[dayN%RETO_TEMAS.length];
+const RETO_TEMAS={edmn:['u1','u2','u3','u4','u9','u10','u11'],macs:['m1','m2','m4','m5','m6']};
+const retoKey=()=>S.subj==='macs'?'sensRetoM':'sensReto';
+function retoDe(key){const seed=[...(key+S.subj)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),rnd=mulberry(seed);const dayN=Math.floor(new Date(key+'T12:00:00').getTime()/864e5);const RT=RETO_TEMAS[S.subj]||RETO_TEMAS.edmn,u=RT[dayN%RT.length];
   const qs=sshuf(mcqs(u,rnd),rnd).slice(0,6).map(q=>({...q,o:sshuf(q.o.map((x,j)=>({x,ok:j===q.c})),rnd)}));
-  const cl=sshuf(CLAS[u].it,rnd).slice(0,4).map(([x,c])=>({q:`Clasifica: «${x}» (${CLAS[u].t.replace(/[¿?]/g,'')})`,o:sshuf(CLAS[u].cats.map(k=>({x:k,ok:k===c})),rnd).slice(0,4)}));
+  const cl=!CLAS[u]?[]:sshuf(CLAS[u].it,rnd).slice(0,4).map(([x,c])=>({q:`Clasifica: «${x}» (${CLAS[u].t.replace(/[¿?]/g,'')})`,o:sshuf(CLAS[u].cats.map(k=>({x:k,ok:k===c})),rnd).slice(0,4)}));
   cl.forEach(q=>{if(!q.o.some(x=>x.ok))q.o[0]={x:CLAS[u].it.find(z=>q.q.includes(z[0]))[1],ok:true}});
   return{u,qs:sshuf([...qs,...cl],rnd).slice(0,8)}}
-function gReto(el){const key=todayKey(),R0=retoDe(key),r=repOf(R0.u);let hist={};try{hist=JSON.parse(localStorage.getItem('sensReto')||'{}')}catch(e){}
+function gReto(el){const key=todayKey(),R0=retoDe(key),r=repOf(R0.u);let hist={};try{hist=JSON.parse(localStorage.getItem(retoKey())||'{}')}catch(e){}
   const streakN=()=>{let s=0,d=new Date();for(;;){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(hist[k]){s++;d.setDate(d.getDate()-1)}else break}return s};
   const total=()=>Object.values(hist).reduce((a,h)=>a+h.pts,0);
-  const result=h=>{const txt=`Sensilhitu · Reto del ${key.split('-').reverse().slice(0,2).join('/')}\nTema ${r.n}: ${r.title}\n${h.marks.map(m=>m?'🟩':'🟥').join('')}  ${h.pts} pts\nRacha: ${streakN()} ${streakN()===1?'día':'días'}`;
+  const result=h=>{const txt=`Sensilhitu ${S.subj==='macs'?'Mates':'Empresa'} · Reto del ${key.split('-').reverse().slice(0,2).join('/')}\nTema ${r.n}: ${r.title}\n${h.marks.map(m=>m?'🟩':'🟥').join('')}  ${h.pts} pts\nRacha: ${streakN()} ${streakN()===1?'día':'días'}`;
    el.innerHTML=`<div class="reto-res"><p class="kick">Reto de hoy · Tema ${r.n}</p><div class="big">${h.pts}</div><p class="marks">${h.marks.map(m=>`<i class="${m?'g':'r'}"></i>`).join('')}</p><div class="stats"><div><b>${streakN()}</b><span>días de racha</span></div><div><b>${Object.keys(hist).length}</b><span>retos jugados</span></div><div><b>${n(total(),0)}</b><span>puntos totales</span></div></div><pre class="share">${txt}</pre><button class="btn" id="cp">Copiar resultado</button><p class="lead">Pégalo en el grupo de clase. Mañana, reto nuevo.</p></div>`;
    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('cp').textContent='¡Copiado!'}catch(e){$('cp').textContent='Selecciona el texto y cópialo'}}};
   if(hist[key])return result(hist[key]);
   el.innerHTML=`<div class="reto-start"><p class="kick">${key.split('-').reverse().join('/')}</p><h3>Tema ${r.n}: ${r.title}</h3><p class="lead">8 preguntas. Más puntos cuanto más rápido aciertes. Solo tienes un intento al día.</p><div class="stats"><div><b>${streakN()}</b><span>días de racha</span></div><div><b>${n(total(),0)}</b><span>puntos totales</span></div></div><button class="btn" id="rs">Empezar el reto</button></div>`;
   $('rs').onclick=()=>{let i=0,pts=0,marks=[],t0;const draw=()=>{const q=R0.qs[i];t0=Date.now();el.innerHTML=gHead('Reto del día',`<span class="cnt">${i+1}/${R0.qs.length} · ${pts} pts</span>`)+`<div class="bar"><i id="rtb" style="width:100%"></i></div><p class="bq">${q.q}</p><div class="opts">${q.o.map((x,j)=>`<button data-j="${j}">${x.x}</button>`).join('')}</div>`;
      const bs=[...el.querySelectorAll('.opts button')];let done=false;const tick=setInterval(()=>{const f=Math.max(0,1-(Date.now()-t0)/15000);const b=$('rtb');if(b)b.style.width=f*100+'%';if(f<=0&&!done)pickJ(-1)},100);
-     const pickJ=j=>{if(done)return;done=true;clearInterval(tick);bs.forEach(x=>x.disabled=true);const ok=j>=0&&q.o[j].ok;bs[q.o.findIndex(x=>x.ok)].classList.add('right');if(j>=0&&!ok)bs[j].classList.add('wrong');const g=ok?50+Math.round(50*Math.max(0,1-(Date.now()-t0)/15000)):0;pts+=g;marks.push(ok);setTimeout(()=>{i++;if(i<R0.qs.length)draw();else{hist[key]={pts,marks};try{localStorage.setItem('sensReto',JSON.stringify(hist))}catch(e){}result(hist[key]);retoSubir(pts,marks).then(()=>rankingBox($('rank')));say(pts>=600?'record':'right',pts>=600?'¡Pedazo de reto! Compártelo en el grupo.':null)}},900)};
+     const pickJ=j=>{if(done)return;done=true;clearInterval(tick);bs.forEach(x=>x.disabled=true);const ok=j>=0&&q.o[j].ok;bs[q.o.findIndex(x=>x.ok)].classList.add('right');if(j>=0&&!ok)bs[j].classList.add('wrong');const g=ok?50+Math.round(50*Math.max(0,1-(Date.now()-t0)/15000)):0;pts+=g;marks.push(ok);setTimeout(()=>{i++;if(i<R0.qs.length)draw();else{hist[key]={pts,marks};try{localStorage.setItem(retoKey(),JSON.stringify(hist))}catch(e){}result(hist[key]);retoSubir(pts,marks).then(()=>rankingBox($('rank')));say(pts>=600?'record':'right',pts>=600?'¡Pedazo de reto! Compártelo en el grupo.':null)}},900)};
      bs.forEach((b,j)=>b.onclick=()=>pickJ(j))};draw()}}
 
+/* ============ MATEMÁTICAS CCSS II · DIAPOSITIVAS ============ */
+REPASO.push(
+{id:'m1',s:'macs',n:1,title:'Matrices y determinantes',bloque:'Bloque A · Álgebra',
+tips:['Antes de multiplicar, comprueba dimensiones: (m×n)·(n×p). Si no coinciden las del medio, no se puede.','El producto de matrices NO es conmutativo: A·B casi nunca es B·A.','Una matriz tiene inversa solo si su determinante no es cero. Compruébalo siempre primero.','En las ecuaciones matriciales, despeja como letras pero respetando el lado: si A·X = B, entonces X = A⁻¹·B.'],
+slides:[
+{k:'1. Matrices',h:'¿Qué es una matriz?',p:'Una tabla de números ordenados en <b>filas y columnas</b>. Una matriz de dimensión <b>m×n</b> tiene m filas y n columnas. El elemento a<sub>ij</sub> está en la fila i y la columna j.'},
+{k:'1. Tipos',h:'Tipos de matrices',l:['<b>Cuadrada:</b> mismo número de filas que de columnas','<b>Traspuesta (Aᵗ):</b> se cambian filas por columnas','<b>Simétrica:</b> A = Aᵗ','<b>Triangular:</b> ceros por encima o por debajo de la diagonal','<b>Identidad (I):</b> unos en la diagonal y ceros fuera','<b>Nula:</b> todos los elementos son cero']},
+{k:'2. Operaciones',h:'Suma y producto por un número',l:['Solo se suman matrices de la <b>misma dimensión</b>, elemento a elemento','k·A: se multiplica cada elemento por k','La suma es conmutativa: A + B = B + A']},
+{k:'2. Operaciones',h:'Producto de matrices',f:['(m×n) · (n×p) = (m×p)','c<sub>ij</sub> = fila i de A · columna j de B'],p:'Se multiplica <b>fila por columna</b> y se suman los productos. El número de columnas de A debe ser igual al de filas de B. En general, <b>A·B ≠ B·A</b>.'},
+{k:'2. Operaciones',h:'Potencias de matrices',p:'A² = A·A, A³ = A²·A… Solo para matrices cuadradas. Si las potencias se repiten (A³ = I, por ejemplo), se busca el ciclo para calcular potencias altas.'},
+{k:'3. Determinantes',h:'Determinante de orden 2 y 3',f:['|A| = a·d − b·c (orden 2)','Orden 3: regla de Sarrus'],p:'El determinante es un <b>número</b> asociado a una matriz cuadrada.'},
+{k:'4. Inversa',h:'La matriz inversa',f:['A·A⁻¹ = A⁻¹·A = I','A⁻¹ = (1/|A|) · (Adj A)ᵗ'],l:['Existe solo si <b>|A| ≠ 0</b> (matriz regular o invertible)','Si |A| = 0, la matriz es singular y no tiene inversa','Con parámetro: se iguala |A| = 0 y se excluyen esos valores']},
+{k:'5. Ecuaciones matriciales',h:'Despejar la X',l:['A·X = B → X = A⁻¹·B','X·A = B → X = B·A⁻¹','A·X + C = B → X = A⁻¹·(B − C)'],p:'El orden importa: la inversa se pone en el <b>mismo lado</b> en el que estaba la matriz.'},
+{k:'6. Problemas',h:'Matrices en la vida real',p:'Una matriz puede guardar, por ejemplo, las unidades vendidas de cada producto en cada tienda. Multiplicándola por la matriz de precios se obtienen los ingresos de cada tienda.'}
+]},
+{id:'m2',s:'macs',n:2,title:'Sistemas de ecuaciones',bloque:'Bloque A · Álgebra',
+tips:['Usa el método con el que te sientas más seguro: sustitución, igualación, reducción, Gauss o Cramer. Todos valen.','Comprueba siempre la solución sustituyendo en las ecuaciones. Son 30 segundos y te ahorran un fallo.','En los problemas, lo primero es escribir qué es cada incógnita, con sus unidades.'],
+slides:[
+{k:'1. Sistemas',h:'Sistemas de ecuaciones lineales',p:'Un conjunto de ecuaciones de primer grado con varias incógnitas. <b>Resolverlo</b> es encontrar los valores que cumplen todas las ecuaciones a la vez.'},
+{k:'1. Clasificación',h:'Tipos de sistemas',l:['<b>Compatible determinado (SCD):</b> una única solución','<b>Compatible indeterminado (SCI):</b> infinitas soluciones','<b>Incompatible (SI):</b> no tiene solución']},
+{k:'2. Métodos',h:'Métodos de resolución',l:['<b>Sustitución, igualación y reducción</b>','<b>Gauss:</b> hacer ceros para dejar el sistema escalonado','<b>Cramer:</b> con determinantes, si |A| ≠ 0','<b>Matriz inversa:</b> X = A⁻¹·B'],p:'Cualquier método es válido. Elige el que mejor te funcione.'},
+{k:'2. Forma matricial',h:'El sistema como matrices',f:['A · X = B'],p:'A es la matriz de coeficientes, X la de incógnitas y B la de términos independientes. Si |A| ≠ 0, el sistema es compatible determinado.'},
+{k:'3. Discusión',h:'Sistemas con parámetro',l:['Se calcula |A| y se iguala a cero','Para los valores que no anulan |A|: SCD','Para los que la anulan, se estudia cada caso: SCI o SI']},
+{k:'4. Problemas',h:'Plantear un problema',l:['Definir las incógnitas (qué es x, y, z)','Traducir cada frase a una ecuación','Resolver el sistema','Comprobar y responder con una frase y unidades']}
+]},
+{id:'m3',s:'macs',n:3,title:'Programación lineal',bloque:'Bloque A · Álgebra',
+tips:['Dibuja bien la región: un punto de prueba como el (0, 0) te dice qué lado de cada recta vale.','El óptimo está siempre en un vértice. Calcula todos los vértices y evalúa la función en cada uno.','No olvides las restricciones obvias: x ≥ 0, y ≥ 0.'],
+slides:[
+{k:'1. Inecuaciones',h:'Inecuaciones lineales',p:'Una inecuación como 2x + y ≤ 10 divide el plano en dos semiplanos. Para saber cuál vale, se prueba un punto que no esté en la recta, por ejemplo el (0, 0).'},
+{k:'2. Región factible',h:'La región factible',p:'Es la zona del plano que cumple <b>todas las restricciones</b> a la vez. Puede ser <b>acotada</b> (cerrada) o <b>no acotada</b>.',d:'pl'},
+{k:'3. Función objetivo',h:'¿Qué queremos optimizar?',f:['F(x, y) = a·x + b·y'],p:'Es lo que hay que maximizar (beneficios, ingresos) o minimizar (costes).'},
+{k:'4. Resolución',h:'Método de los vértices',l:['Plantear variables, restricciones y función objetivo','Dibujar la región factible','Calcular los vértices (cortes de las rectas)','Evaluar la función objetivo en cada vértice','El mayor es el máximo; el menor, el mínimo']},
+{k:'4. Resolución',h:'Casos especiales',l:['Si el óptimo está en dos vértices, lo alcanza en todo el segmento que los une: <b>infinitas soluciones</b>','Si la región no está acotada, puede no existir máximo (o mínimo)']}
+]},
+{id:'m4',s:'macs',n:4,title:'Límites, continuidad y asíntotas',bloque:'Bloque B · Análisis',
+tips:['Límites en el infinito de cocientes de polinomios: compara los grados. Es lo más rápido.','En las funciones a trozos, la continuidad se estudia en los puntos de unión con los límites laterales.','La asíntota vertical aparece donde se anula el denominador, pero el numerador no.'],
+slides:[
+{k:'1. Límites',h:'Límite de una función',p:'El límite de f(x) cuando x tiende a a es el valor al que se acerca f(x) cuando x se acerca a a. Si los <b>límites laterales</b> coinciden, existe el límite.'},
+{k:'1. Límites',h:'Límites en el infinito',l:['Grado del numerador mayor que el del denominador: ±∞','Grados iguales: cociente de los coeficientes principales','Grado del numerador menor: 0'],p:'Indeterminaciones típicas: ∞/∞, 0/0 y ∞ − ∞.'},
+{k:'2. Continuidad',h:'Función continua',f:['f continua en a ⇔ lím f(x) = f(a) cuando x → a'],l:['Existe f(a)','Existen los límites laterales y son iguales','Coinciden con f(a)']},
+{k:'2. Continuidad',h:'Tipos de discontinuidad',l:['<b>Evitable:</b> existe el límite, pero no coincide con f(a) o f(a) no existe','<b>De salto finito:</b> los límites laterales son distintos','<b>De salto infinito:</b> algún límite lateral es infinito']},
+{k:'3. Asíntotas',h:'Asíntotas',l:['<b>Vertical x = a:</b> el límite en a es infinito','<b>Horizontal y = b:</b> el límite en el infinito es b','<b>Oblicua y = mx + n:</b> si no hay horizontal y el grado del numerador supera en uno al del denominador'],d:'asint'},
+{k:'4. Tasa de variación',h:'Tasa de variación media',f:['TVM [a, b] = (f(b) − f(a)) / (b − a)'],p:'Mide cuánto cambia la función de media en un intervalo. Es la pendiente de la recta que une los dos puntos.'}
+]},
+{id:'m5',s:'macs',n:5,title:'Derivadas y aplicaciones',bloque:'Bloque B · Análisis',
+tips:['Para los extremos: deriva, iguala a cero y estudia el signo de f′ a cada lado.','Recta tangente: necesitas el punto (a, f(a)) y la pendiente f′(a). Nada más.','En optimización, escribe la función que hay que maximizar con una sola variable antes de derivar.'],
+slides:[
+{k:'1. Derivada',h:'¿Qué es la derivada?',p:'La derivada f′(a) es la <b>tasa de variación instantánea</b>: la pendiente de la recta tangente a la gráfica en el punto x = a.',d:'tangente'},
+{k:'2. Reglas',h:'Derivadas básicas',f:['(xⁿ)′ = n·xⁿ⁻¹','(eˣ)′ = eˣ · (ln x)′ = 1/x','(f·g)′ = f′g + fg′','(f/g)′ = (f′g − fg′) / g²','Regla de la cadena: (f(g(x)))′ = f′(g(x))·g′(x)']},
+{k:'3. Tangente',h:'Recta tangente',f:['y − f(a) = f′(a)·(x − a)']},
+{k:'4. Monotonía y extremos',h:'Crecimiento y extremos',l:['f′ > 0: la función crece','f′ < 0: la función decrece','f′(a) = 0 y cambia de + a −: <b>máximo</b>','f′(a) = 0 y cambia de − a +: <b>mínimo</b>']},
+{k:'4. Curvatura',h:'Curvatura y puntos de inflexión',l:['f″ > 0: convexa (forma de U)','f″ < 0: cóncava (forma de ∩)','Donde cambia la curvatura hay un punto de inflexión']},
+{k:'5. Derivabilidad',h:'Funciones a trozos',p:'Para que sea derivable en el punto de unión tiene que ser <b>continua</b> y coincidir las derivadas laterales.'},
+{k:'6. Optimización',h:'Problemas de optimización',l:['Escribir la función que hay que optimizar','Dejarla en función de una sola variable','Derivar e igualar a cero','Comprobar que es máximo o mínimo','Responder con unidades']}
+]},
+{id:'m6',s:'macs',n:6,title:'Integrales y áreas',bloque:'Bloque B · Análisis',
+tips:['No olvides el + C en las integrales indefinidas. En la PAU lo cuentan.','Para el área, busca primero dónde corta la función al eje X. Si cambia de signo, divide el intervalo.','Área entre dos curvas: integral de la de arriba menos la de abajo.'],
+slides:[
+{k:'1. Primitivas',h:'Integral indefinida',p:'F es una primitiva de f si F′ = f. Se escribe ∫ f(x) dx = F(x) + C.'},
+{k:'1. Primitivas',h:'Integrales inmediatas',f:['∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C (n ≠ −1)','∫ 1/x dx = ln |x| + C','∫ eˣ dx = eˣ + C','∫ k·f(x) dx = k·∫ f(x) dx']},
+{k:'2. Regla de Barrow',h:'Integral definida',f:['∫ₐᵇ f(x) dx = F(b) − F(a)'],p:'Si f ≥ 0 en [a, b], la integral definida es el <b>área</b> bajo la curva.',d:'area'},
+{k:'3. Áreas',h:'Área de un recinto',l:['Calcular los cortes con el eje X dentro del intervalo','Integrar en cada trozo','Sumar los valores absolutos']},
+{k:'3. Áreas',h:'Área entre dos curvas',f:['Área = ∫ₐᵇ (f(x) − g(x)) dx, con f ≥ g'],p:'Los límites a y b son los puntos donde se cortan las dos funciones.'}
+]},
+{id:'m7',s:'macs',n:7,title:'Probabilidad',bloque:'Bloque C · Probabilidad',
+tips:['Si el enunciado da porcentajes en etapas, haz un diagrama de árbol. Es lo más claro.','En Bayes, la pregunta suele empezar por «sabiendo que…»: eso va detrás de la barra.','Independientes: P(A∩B) = P(A)·P(B). Compruébalo con números, no a ojo.'],
+slides:[
+{k:'1. Sucesos',h:'Experimentos y sucesos',l:['<b>Espacio muestral (E):</b> todos los resultados posibles','<b>Suceso contrario (Ā):</b> ocurre cuando no ocurre A','<b>Unión (A∪B):</b> ocurre A o B','<b>Intersección (A∩B):</b> ocurren A y B','<b>Incompatibles:</b> A∩B = ∅']},
+{k:'2. Reglas',h:'Reglas básicas',f:['Laplace: P(A) = casos favorables / casos posibles','P(Ā) = 1 − P(A)','P(A∪B) = P(A) + P(B) − P(A∩B)']},
+{k:'3. Condicionada',h:'Probabilidad condicionada',f:['P(A|B) = P(A∩B) / P(B)'],p:'Probabilidad de A sabiendo que ha ocurrido B. A y B son <b>independientes</b> si P(A∩B) = P(A)·P(B).'},
+{k:'4. Herramientas',h:'Árboles y tablas',p:'El <b>diagrama de árbol</b> sirve para experimentos en etapas: se multiplica a lo largo de las ramas. La <b>tabla de contingencia</b> organiza dos características a la vez.',d:'arbol'},
+{k:'5. Probabilidad total',h:'Teorema de la probabilidad total',f:['P(B) = P(A₁)·P(B|A₁) + P(A₂)·P(B|A₂) + …'],p:'Se suman todas las ramas del árbol que llevan a B.'},
+{k:'6. Bayes',h:'Teorema de Bayes',f:['P(Aᵢ|B) = P(Aᵢ)·P(B|Aᵢ) / P(B)'],p:'Sirve para «darle la vuelta» a la condicionada: conocido el resultado B, ¿cuál es la probabilidad de que viniera de Aᵢ?'}
+]},
+{id:'m8',s:'macs',n:8,title:'Distribución normal y binomial',bloque:'Bloque D · Inferencia',
+tips:['Tipifica siempre: Z = (X − μ) / σ. Después, a la tabla.','La tabla da P(Z ≤ z). Para «mayor que», haz 1 menos la tabla.','Para valores negativos de z: P(Z ≤ −a) = 1 − P(Z ≤ a).'],
+slides:[
+{k:'1. Normal',h:'La distribución normal',p:'Una variable X ~ N(μ, σ) tiene forma de campana, simétrica respecto a la media μ. Cuanto mayor es σ, más ancha y aplanada.',d:'campana'},
+{k:'2. Tipificar',h:'La normal estándar',f:['Z = (X − μ) / σ ~ N(0, 1)'],p:'La tabla da P(Z ≤ z) para z positivos.'},
+{k:'3. Usar la tabla',h:'Cálculos con la tabla',l:['P(Z ≤ a): directo de la tabla','P(Z ≥ a) = 1 − P(Z ≤ a)','P(Z ≤ −a) = 1 − P(Z ≤ a)','P(a ≤ Z ≤ b) = P(Z ≤ b) − P(Z ≤ a)']},
+{k:'4. Binomial',h:'Distribución binomial',f:['B(n, p): P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ'],p:'Cuenta éxitos en n pruebas independientes con probabilidad p. Media n·p y desviación √(n·p·q).'},
+{k:'5. Aproximación',h:'Aproximar la binomial por la normal',p:'Si n·p ≥ 5 y n·q ≥ 5, B(n, p) se aproxima por N(np, √(npq)). Se aplica la corrección de continuidad (±0,5).'}
+]},
+{id:'m9',s:'macs',n:9,title:'Muestreo e intervalos de confianza',bloque:'Bloque D · Inferencia',
+tips:['Valores críticos que hay que saber: 90 % → 1,645 · 95 % → 1,96 · 99 % → 2,575.','El error es la mitad de la amplitud del intervalo. No los confundas.','Para el tamaño de muestra, redondea siempre hacia arriba.'],
+slides:[
+{k:'1. Muestreo',h:'Población y muestra',l:['<b>Población:</b> todos los individuos que se estudian','<b>Muestra:</b> la parte que se analiza','<b>Aleatorio simple:</b> todos tienen la misma probabilidad de salir','<b>Estratificado:</b> se divide la población en grupos y se elige de cada uno proporcionalmente']},
+{k:'2. Distribución muestral',h:'Distribución de las medias',f:['X̄ ~ N(μ, σ/√n)'],p:'Por el <b>teorema central del límite</b>, si n ≥ 30 la media muestral sigue una normal aunque la población no lo haga.'},
+{k:'2. Distribución muestral',h:'Distribución de las proporciones',f:['p̂ ~ N(p, √(p·q/n))']},
+{k:'3. Intervalos',h:'Intervalo de confianza para la media',f:['(x̄ − z<sub>α/2</sub>·σ/√n , x̄ + z<sub>α/2</sub>·σ/√n)'],tab:[['Confianza','z<sub>α/2</sub>'],['90 %','1,645'],['95 %','1,96'],['99 %','2,575']]},
+{k:'3. Intervalos',h:'Intervalo para una proporción',f:['(p̂ − z<sub>α/2</sub>·√(p̂q̂/n) , p̂ + z<sub>α/2</sub>·√(p̂q̂/n))']},
+{k:'4. Error y tamaño',h:'Error máximo y tamaño de la muestra',f:['E = z<sub>α/2</sub> · σ/√n','n = (z<sub>α/2</sub> · σ / E)²'],l:['Más confianza → más error (intervalo más ancho)','Más muestra → menos error','El tamaño se redondea siempre hacia arriba']}
+]}
+);
+
+/* ============ MATEMÁTICAS · GENERADORES ============ */
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const mat=M=>`<span class="mtx" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(c=>`<span>${typeof c==='number'?(c<0?'−'+n(-c,3):n(c,3)):c}</span>`).join('')}</span>`;
+const sg=(v,first)=>v<0?`− ${n(-v,3)}`:(first?n(v,3):`+ ${n(v,3)}`);
+const poly=cs=>{/* cs: [[coef,exp]] */let s='';cs.forEach(([c,e],i)=>{if(!c)return;const first=!s;const a=Math.abs(c),sign=c<0?(first?'−':' − '):(first?'':' + ');const coef=(a===1&&e>0)?'':n(a,3);s+=sign+coef+(e===0?'':e===1?'x':`x<sup>${e}</sup>`)});return s||'0'};
+const lin=(cs,vs)=>{let o='';cs.forEach((c,i)=>{if(!c)return;const a=Math.abs(c),first=!o;o+=(c<0?(first?'−':' − '):(first?'':' + '))+(a===1?'':a)+vs[i]});return o||'0'};
+const num=v=>v<0?'−'+n(-v,3):n(v,3);
+const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
+const det2=M=>M[0][0]*M[1][1]-M[0][1]*M[1][0];
+const det3=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+const rm=(r,c,a=-5,b=6)=>Array.from({length:r},()=>Array.from({length:c},()=>R(a,b)));
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const z2=v=>Math.round(v*100)/100;
+const ZC={90:1.645,95:1.96,99:2.575};
+const MG=[
+/* m1 */
+{id:'msuma',name:'Operaciones con matrices',make(){const A=rm(2,2),B=rm(2,2),a=nz(-3,3),b=nz(-3,3),C=A.map((r,i)=>r.map((v,j)=>a*v+b*B[i][j]));
+ return{stmt:`<p>Dadas A = ${mat(A)} y B = ${mat(B)}, calcula C = ${a}·A ${b<0?'−':'+'} ${Math.abs(b)}·B.</p>`,asks:[{l:'c₁₁',a:C[0][0]},{l:'c₁₂',a:C[0][1]},{l:'c₂₁',a:C[1][0]},{l:'c₂₂',a:C[1][1]}],
+ sol:`<p>Se multiplica cada matriz por su número y se suman elemento a elemento:</p><p>C = ${mat(C)}</p>`}}},
+{id:'mprod',name:'Producto de matrices',make(){const A=rm(2,3,-3,4),B=rm(3,2,-3,4),C=mul(A,B);
+ return{stmt:`<p>Dadas A = ${mat(A)} (2×3) y B = ${mat(B)} (3×2), calcula A·B.</p>`,asks:[{l:'Elemento (1,1)',a:C[0][0]},{l:'Elemento (1,2)',a:C[0][1]},{l:'Elemento (2,1)',a:C[1][0]},{l:'Elemento (2,2)',a:C[1][1]}],
+ sol:`<p>(2×3)·(3×2) = 2×2. Cada elemento es fila de A por columna de B. Por ejemplo, (1,1) = ${A[0].map((v,k)=>`${n(v)}·${n(B[k][0])}`).join(' + ')} = ${C[0][0]}.</p><p>A·B = ${mat(C)}</p>`}}},
+{id:'mdet',name:'Determinantes',make(){let A;do{A=rm(2,2)}while(det2(A)===0);const M=rm(3,3,-3,4),d3=det3(M);
+ return{stmt:`<p>Calcula los determinantes de A = ${mat(A)} y M = ${mat(M)}.</p>`,asks:[{l:'a) |A|',a:det2(A)},{l:'b) |M|',a:d3}],
+ sol:`<ol><li>|A| = ${n(A[0][0])}·${n(A[1][1])} − ${n(A[0][1])}·${n(A[1][0])} = <b>${det2(A)}</b></li><li>Por Sarrus: |M| = <b>${d3}</b></li></ol>`}}},
+{id:'minv',name:'Matriz inversa',make(){let A;do{A=rm(2,2,-4,5)}while(![1,-1,2,-2].includes(det2(A)));const d=det2(A),I=[[A[1][1]/d,-A[0][1]/d],[-A[1][0]/d,A[0][0]/d]];
+ return{stmt:`<p>Calcula la inversa de A = ${mat(A)}.</p>`,asks:[{l:'a) |A|',a:d},{l:'b) Elemento (1,1) de A⁻¹',a:I[0][0]},{l:'c) Elemento (1,2) de A⁻¹',a:I[0][1]},{l:'d) Elemento (2,1) de A⁻¹',a:I[1][0]},{l:'e) Elemento (2,2) de A⁻¹',a:I[1][1]}],
+ sol:`<ol><li>|A| = ${d} ≠ 0, así que tiene inversa.</li><li>Para 2×2: A⁻¹ = (1/|A|) · ${mat([['d','−b'],['−c','a']])}</li><li>A⁻¹ = ${mat(I)}</li></ol><p>Comprueba que A·A⁻¹ = I.</p>`}}},
+{id:'mecu',name:'Ecuación matricial',make(){let A;do{A=rm(2,2,-3,4)}while(Math.abs(det2(A))!==1);const X=rm(2,2,-4,5),B=mul(A,X),d=det2(A),I=[[A[1][1]/d,-A[0][1]/d],[-A[1][0]/d,A[0][0]/d]];
+ return{stmt:`<p>Resuelve A·X = B, siendo A = ${mat(A)} y B = ${mat(B)}.</p>`,asks:[{l:'x₁₁',a:X[0][0]},{l:'x₁₂',a:X[0][1]},{l:'x₂₁',a:X[1][0]},{l:'x₂₂',a:X[1][1]}],
+ sol:`<ol><li>X = A⁻¹·B, porque A está a la izquierda.</li><li>|A| = ${d}; A⁻¹ = ${mat(I)}</li><li>X = A⁻¹·B = ${mat(X)}</li></ol>`}}},
+{id:'mpar',name:'Inversa con parámetro',make(){let a,b,c;do{a=nz(-5,5);b=nz(-5,5);c=nz(-4,4)}while((a*b)%c!==0);const k=a*b/c;
+ return{stmt:`<p>Sea A = ${mat([['k',a],[b,c]])}. ¿Para qué valor de k NO tiene inversa A?</p>`,asks:[{l:'Valor de k',a:k}],
+ sol:`<ol><li>|A| = ${c}·k − (${a})·(${b}) = ${c}k ${sg(-a*b)}</li><li>No tiene inversa si |A| = 0 → k = ${a*b}/${c} = <b>${k}</b></li></ol><p>Para cualquier otro valor de k, A es invertible.</p>`}}},
+/* m2 */
+{id:'sis2',name:'Sistema de dos ecuaciones',make(){let A;do{A=rm(2,2,-5,6)}while(det2(A)===0||A.flat().includes(0));const x=R(-6,6),y=R(-6,6),b=[A[0][0]*x+A[0][1]*y,A[1][0]*x+A[1][1]*y];
+ const eq=(r,t)=>`${lin(r,['x','y'])} = ${num(t)}`;
+ return{stmt:`<p>Resuelve el sistema por el método que prefieras:</p><p>${eq(A[0],b[0])}<br>${eq(A[1],b[1])}</p>`,asks:[{l:'x',a:x},{l:'y',a:y}],
+ sol:`<p>Por Cramer, por ejemplo: |A| = ${det2(A)}; x = ${det2([[b[0],A[0][1]],[b[1],A[1][1]]])}/${det2(A)} = <b>${x}</b>; y = ${det2([[A[0][0],b[0]],[A[1][0],b[1]]])}/${det2(A)} = <b>${y}</b>.</p><p>Comprobación: ${A[0][0]}·(${x}) ${sg(A[0][1])}·(${y}) = ${b[0]} ✓</p>`}}},
+{id:'sis3',name:'Sistema de tres ecuaciones',make(){let A;do{A=rm(3,3,-3,4)}while(det3(A)===0);const s=[R(-4,4),R(-4,4),R(-4,4)],b=A.map(r=>r[0]*s[0]+r[1]*s[1]+r[2]*s[2]);
+ const eq=(r,t)=>`${lin(r,['x','y','z'])} = ${num(t)}`;
+ return{stmt:`<p>Resuelve el sistema por el método que prefieras:</p><p>${A.map((r,i)=>eq(r,b[i])).join('<br>')}</p>`,asks:[{l:'x',a:s[0]},{l:'y',a:s[1]},{l:'z',a:s[2]}],
+ sol:`<p>|A| = ${det3(A)} ≠ 0: sistema compatible determinado.</p><p>Solución: <b>x = ${s[0]}, y = ${s[1]}, z = ${s[2]}</b>.</p><p>Comprobación en la 1.ª ecuación: ${A[0][0]}·(${s[0]}) ${sg(A[0][1])}·(${s[1]}) ${sg(A[0][2])}·(${s[2]}) = ${b[0]} ✓</p>`}}},
+{id:'sisprob',name:'Problema de sistemas',make(){const p=[R(3,9),R(4,12),R(5,15)],q=[R(10,40),R(10,40),R(10,40)],tot=q.reduce((a,b)=>a+b,0),ing=q.reduce((a,v,i)=>a+v*p[i],0),dif=q[0]-q[1];
+ return{stmt:`<p>Un cine vende entradas infantiles a ${eur(p[0])}, de estudiante a ${eur(p[1])} y normales a ${eur(p[2])}. En una sesión vendió ${tot} entradas y recaudó ${eur(ing)}. Se vendieron ${Math.abs(dif)} entradas infantiles ${dif>=0?'más':'menos'} que de estudiante. ¿Cuántas se vendieron de cada tipo?</p>`,asks:[{l:'Infantiles (x)',a:q[0]},{l:'De estudiante (y)',a:q[1]},{l:'Normales (z)',a:q[2]}],
+ sol:`<p>x + y + z = ${tot}<br>${p[0]}x + ${p[1]}y + ${p[2]}z = ${ing}<br>x − y = ${dif}</p><p>Resolviendo (por el método que quieras): <b>x = ${q[0]}, y = ${q[1]}, z = ${q[2]}</b>.</p>`}}},
+{id:'sisdisc',name:'Discutir un sistema',make(){let a,b,c,k0;do{a=R(2,5);b=R(1,3);c=a+R(1,3);k0=((a+b)*c-b-c)/(a-1)}while(!Number.isInteger(k0));
+ return{stmt:`<p>Dado el sistema</p><p>x + y + z = 1<br>x + ${a}y + ${a+b}z = 2<br>x + ${c}y + kz = 3</p><p>¿Para qué valor de k el sistema NO es compatible determinado?</p>`,asks:[{l:'Valor de k',a:k0}],
+ sol:`<ol><li>|A| = ${mat([[1,1,1],[1,a,a+b],[1,c,'k']])} = (${a}k − ${(a+b)*c}) − (k − ${a+b}) + (${c} − ${a}) = ${a-1}k − ${(a+b)*c-b-c}</li><li>|A| = 0 → k = <b>${k0}</b></li></ol><p>Para k ≠ ${k0} el sistema es compatible determinado; para k = ${k0} hay que estudiar los rangos para saber si es incompatible o indeterminado.</p>`}}},
+/* m3 */
+{id:'plmax',name:'Programación lineal: máximo',make(){const a=R(2,3),px=R(2,8),py=a*R(1,4),S=px+py,T=a*px+py;let c1,c2,V,F,best;
+ do{c1=R(1,9);c2=R(1,9);V=[[0,0],[T/a,0],[px,py],[0,S]];F=V.map(([x,y])=>c1*x+c2*y);const m=Math.max(...F);best=F.indexOf(m);if(F.filter(v=>v===m).length===1)break}while(true);
+ return{stmt:`<p>Maximiza F(x, y) = ${c1}x + ${c2}y sujeta a:</p><p>x + y ≤ ${S}<br>${a}x + y ≤ ${T}<br>x ≥ 0, y ≥ 0</p>`,asks:[{l:'Valor máximo de F',a:F[best]},{l:'x del máximo',a:V[best][0]},{l:'y del máximo',a:V[best][1]}],
+ sol:`<ol><li>Vértices de la región factible: ${V.map(v=>`(${v[0]}, ${v[1]})`).join(', ')}. El (${px}, ${py}) es el corte de x + y = ${S} con ${a}x + y = ${T}.</li><li>${V.map((v,i)=>`F(${v[0]}, ${v[1]}) = ${F[i]}`).join(' · ')}</li><li>Máximo: <b>F = ${F[best]} en (${V[best][0]}, ${V[best][1]})</b></li></ol>`}}},
+{id:'plprob',name:'Problema de programación lineal',make(){const pa=R(2,4),pb=R(1,3);const a=2,px=R(5,15),py=a*R(3,8),S=px+py,T=a*px+py,ga=R(20,60),gb=R(10,50);const V=[[0,0],[T/a,0],[px,py],[0,S]],F=V.map(([x,y])=>ga*x+gb*y),m=Math.max(...F),bi=F.indexOf(m);
+ return{stmt:`<p>Un taller fabrica mesas (x) y sillas (y). Dispone de ${S} horas de montaje y cada mueble necesita una hora. Para el barnizado, cada mesa necesita 2 unidades de barniz y cada silla 1, y tiene ${T} unidades. Gana ${eur(ga)} por mesa y ${eur(gb)} por silla. ¿Cuántas debe fabricar de cada para maximizar el beneficio?</p>`,asks:[{l:'Mesas',a:V[bi][0]},{l:'Sillas',a:V[bi][1]},{l:'Beneficio máximo (€)',a:m}],
+ sol:`<ol><li>Restricciones: x + y ≤ ${S}; 2x + y ≤ ${T}; x, y ≥ 0. Función: B = ${ga}x + ${gb}y.</li><li>Vértices: ${V.map(v=>`(${v[0]}, ${v[1]})`).join(', ')}</li><li>${V.map((v,i)=>`B = ${F[i]}`).join(' · ')}</li><li>Óptimo: <b>${V[bi][0]} mesas y ${V[bi][1]} sillas, con ${eur(m)}</b></li></ol>`}}},
+/* m4 */
+{id:'liminf',name:'Límites en el infinito',make(){const t=pick(['=','<','>']);const a=nz(-6,6),b=R(-9,9),c=nz(1,5),d=R(-9,9);let num,den,res,txt;
+ if(t==='='){num=poly([[a,2],[b,1],[R(-5,5),0]]);den=poly([[c,2],[d,0]]);res=a/c;txt=`grados iguales: ${a}/${c}`}else if(t==='<'){num=poly([[a,1],[b,0]]);den=poly([[c,2],[d,0]]);res=0;txt='grado del numerador menor: 0'}else{num=poly([[c,2],[b,0]]);den=poly([[c,1],[d,0]]);res=null;txt='grado del numerador mayor: +∞'}
+ return{stmt:`<p>Calcula el límite cuando x → +∞ de</p><p class="big2">(${num}) / (${den})</p>`,asks:res===null?[{l:'Resultado',choice:['+∞','−∞','0','Otro número'],a:'+∞'}]:[{l:'Resultado',a:res}],
+ sol:`<p>Se comparan los grados: ${txt}.</p><p>Límite = <b>${res===null?'+∞':n(res,3)}</b></p>`}}},
+{id:'asint',name:'Asíntotas de una función racional',make(){let a,b,c,d;do{a=nz(-6,6);b=R(-9,9);c=nz(-3,3);d=R(-9,9)}while(a*d-b*c===0||d%c!==0||a%c!==0);
+ return{stmt:`<p>Calcula las asíntotas de f(x) = (${poly([[a,1],[b,0]])}) / (${poly([[c,1],[d,0]])}).</p>`,asks:[{l:'Asíntota vertical: x =',a:-d/c},{l:'Asíntota horizontal: y =',a:a/c}],
+ sol:`<ol><li>El denominador se anula en x = ${-d/c} (y el numerador no): <b>AV x = ${-d/c}</b></li><li>En el infinito, grados iguales: ${a}/${c} → <b>AH y = ${a/c}</b></li><li>No hay oblicua porque hay horizontal.</li></ol>`}}},
+{id:'tvm',name:'Tasa de variación media',make(){const p=[R(-3,3),R(-6,6),R(-9,9)],f=x=>p[0]*x*x+p[1]*x+p[2],a=R(-3,2),b=a+R(1,4),t=(f(b)-f(a))/(b-a);
+ return{stmt:`<p>Calcula la tasa de variación media de f(x) = ${poly([[p[0],2],[p[1],1],[p[2],0]])} en el intervalo [${a}, ${b}].</p>`,asks:[{l:'f(a)',a:f(a)},{l:'f(b)',a:f(b)},{l:'TVM',a:t}],
+ sol:`<p>TVM = (f(${b}) − f(${a})) / (${b} − (${a})) = (${f(b)} − (${f(a)})) / ${b-a} = <b>${n(t,3)}</b></p>`}}},
+{id:'cont',name:'Continuidad de una función a trozos',make(){const a=R(-2,3),m=nz(-4,4),b=R(-6,6),k=m*a+b-a*a;
+ return{stmt:`<p>f(x) = x² + k si x &lt; ${a}; &nbsp; f(x) = ${poly([[m,1],[b,0]])} si x ≥ ${a}.</p><p>Calcula k para que f sea continua en x = ${a}.</p>`,asks:[{l:'k',a:k}],
+ sol:`<ol><li>Límite por la izquierda: ${a}² + k = ${a*a} + k</li><li>Límite por la derecha y f(${a}): ${m}·${a} ${sg(b)} = ${m*a+b}</li><li>Igualando: ${a*a} + k = ${m*a+b} → <b>k = ${k}</b></li></ol>`}}},
+/* m5 */
+{id:'deriv',name:'Derivada en un punto',make(){const c=[R(-3,3),R(-5,5),R(-9,9),R(-9,9)],a=R(-3,3),d=3*c[0]*a*a+2*c[1]*a+c[2];
+ return{stmt:`<p>Dada f(x) = ${poly([[c[0],3],[c[1],2],[c[2],1],[c[3],0]])}, calcula f′(${a}).</p>`,asks:[{l:`f′(${a})`,a:d}],
+ sol:`<p>f′(x) = ${poly([[3*c[0],2],[2*c[1],1],[c[2],0]])}</p><p>f′(${a}) = <b>${d}</b></p>`}}},
+{id:'tang',name:'Recta tangente',make(){const c=[nz(-3,3),R(-6,6),R(-9,9)],f=x=>c[0]*x*x+c[1]*x+c[2],a=R(-3,3),m=2*c[0]*a+c[1],n0=f(a)-m*a;
+ return{stmt:`<p>Halla la recta tangente a f(x) = ${poly([[c[0],2],[c[1],1],[c[2],0]])} en x = ${a}. Escríbela como y = mx + n.</p>`,asks:[{l:'Pendiente m',a:m},{l:'Ordenada n',a:n0}],
+ sol:`<ol><li>Punto: f(${a}) = ${f(a)}</li><li>f′(x) = ${poly([[2*c[0],1],[c[1],0]])} → m = f′(${a}) = ${m}</li><li>y − ${f(a)} = ${m}(x − ${a}) → <b>y = ${n(m)}x ${sg(n0)}</b></li></ol>`}}},
+{id:'extr',name:'Máximos y mínimos',make(){let p,q;do{p=R(-4,3);q=p+2*R(1,3)}while(p===q);const s=p+q,pr=p*q,d=R(-5,5);/* f=x³−(3/2)s x²+3pq x+d */
+ const f=x=>x**3-1.5*s*x*x+3*pr*x+d;
+ return{stmt:`<p>Halla los extremos relativos de f(x) = ${poly([[1,3],[-1.5*s,2],[3*pr,1],[d,0]])}.</p>`,asks:[{l:'x del máximo',a:p},{l:'x del mínimo',a:q},{l:'Valor del máximo f(x)',a:f(p)}],
+ sol:`<ol><li>f′(x) = 3x² ${sg(-3*s)}x ${sg(3*pr)} = 3(x − (${p}))(x − (${q}))</li><li>f′ = 0 → x = ${p}, x = ${q}</li><li>f′ > 0 antes de ${p}, &lt; 0 entre ${p} y ${q}, > 0 después: <b>máximo en x = ${p}</b> (f = ${n(f(p),3)}) y <b>mínimo en x = ${q}</b> (f = ${n(f(q),3)})</li></ol>`}}},
+{id:'optim',name:'Optimización de beneficios',make(){const a=R(1,5),x0=R(10,60),b=2*a*x0,c=R(100,900),B=x=>-a*x*x+b*x-c;
+ return{stmt:`<p>El beneficio de una empresa al vender x unidades es B(x) = ${poly([[-a,2],[b,1],[-c,0]])} euros. ¿Cuántas unidades debe vender para maximizar el beneficio? ¿Cuál es ese beneficio?</p>`,asks:[{l:'Unidades',a:x0},{l:'Beneficio máximo (€)',a:B(x0)}],
+ sol:`<ol><li>B′(x) = ${poly([[-2*a,1],[b,0]])} = 0 → x = ${x0}</li><li>B″(x) = ${-2*a} &lt; 0: es un máximo</li><li>B(${x0}) = <b>${eur(B(x0))}</b></li></ol>`}}},
+/* m6 */
+{id:'intdef',name:'Integral definida',make(){const c=[R(-3,3),R(-4,4),R(-6,6)],a=R(-2,1),b=a+R(1,3),F=x=>c[0]*x**3/3+c[1]*x*x/2+c[2]*x,v=F(b)-F(a);
+ return{stmt:`<p>Calcula ∫ de ${a} a ${b} de (${poly([[c[0],2],[c[1],1],[c[2],0]])}) dx.</p>`,asks:[{l:'Resultado',a:v}],
+ sol:`<ol><li>Primitiva: F(x) = ${n(c[0]/3,3)}x³ ${sg(c[1]/2)}x² ${sg(c[2])}x</li><li>Barrow: F(${b}) − F(${a}) = ${n(F(b),3)} − (${n(F(a),3)}) = <b>${n(v,3)}</b></li></ol>`}}},
+{id:'area1',name:'Área bajo una parábola',make(){const r=R(1,4),k=r*r,A=4/3*r**3;
+ return{stmt:`<p>Calcula el área del recinto limitado por f(x) = ${k} − x² y el eje X.</p>`,asks:[{l:'Cortes con el eje X: x = ± …',a:r},{l:'Área (u²)',a:A}],
+ sol:`<ol><li>${k} − x² = 0 → x = ±${r}</li><li>Área = ∫ de −${r} a ${r} de (${k} − x²) dx = [${k}x − x³/3] = ${n(k*r-r**3/3,3)} − (${n(-k*r+r**3/3,3)}) = <b>${n(A,3)} u²</b></li></ol>`}}},
+{id:'area2',name:'Área entre dos curvas',make(){const m=R(1,6),A=m**3/6;
+ return{stmt:`<p>Calcula el área encerrada entre f(x) = x² y g(x) = ${m}x.</p>`,asks:[{l:'Corte distinto de 0: x =',a:m},{l:'Área (u²)',a:A}],
+ sol:`<ol><li>x² = ${m}x → x = 0 y x = ${m}</li><li>Entre 0 y ${m}, g está por encima</li><li>Área = ∫₀^${m} (${m}x − x²) dx = ${m}·${m}²/2 − ${m}³/3 = <b>${n(A,3)} u²</b></li></ol>`}}},
+{id:'primc',name:'Primitiva que pasa por un punto',make(){const a=nz(-4,4)*2,b=R(-6,6),x0=R(-3,3),y0=R(-9,9),C=y0-(a*x0*x0/2+b*x0);
+ return{stmt:`<p>Halla la primitiva F de f(x) = ${poly([[a,1],[b,0]])} tal que F(${x0}) = ${y0}. Da el valor de la constante C.</p>`,asks:[{l:'C',a:C}],
+ sol:`<ol><li>F(x) = ${poly([[a/2,2],[b,1]])} + C</li><li>F(${x0}) = ${a/2*x0*x0+b*x0} + C = ${y0} → <b>C = ${C}</b></li></ol>`}}},
+/* m7 */
+{id:'bayes',name:'Probabilidad total y Bayes',make(){const pa=R(3,7)*10,pb=100-pa,da=R(1,9),db=R(1,9),PD=(pa*da+pb*db)/10000,PAD=pa*da/10000/PD;
+ return{stmt:`<p>Una fábrica tiene dos máquinas. La A produce el ${pa} % de las piezas y la B el resto. El ${da} % de las piezas de A y el ${db} % de las de B son defectuosas. Se elige una pieza al azar.</p>`,asks:[{l:'a) P(defectuosa)',a:PD},{l:'b) P(A | defectuosa)',a:PAD}],
+ sol:`<ol><li>Probabilidad total: P(D) = ${pa/100}·${da/100} + ${pb/100}·${db/100} = <b>${n(PD,4)}</b></li><li>Bayes: P(A|D) = ${pa/100}·${da/100} / ${n(PD,4)} = <b>${n(PAD,4)}</b></li></ol>`}}},
+{id:'tabla',name:'Tabla de contingencia',make(){const a=R(10,60),b=R(10,60),c=R(10,60),d=R(10,60),T=a+b+c+d,PA=(a+b)/T,PAB=a/T,PB=(a+c)/T,PAgB=a/(a+c),ind=Math.abs(PAB-PA*PB)<1e-9;
+ return{stmt:`<p>En un instituto se pregunta a los alumnos si hacen deporte y si usan la bici:</p>${tbl([['Deporte',a,b],['No deporte',c,d]],['','Bici','No bici'])}<p>Se elige un alumno al azar.</p>`,asks:[{l:'a) P(deporte)',a:PA},{l:'b) P(deporte y bici)',a:PAB},{l:'c) P(deporte | bici)',a:PAgB},{l:'d) ¿Son independientes?',choice:['Sí','No'],a:ind?'Sí':'No'}],
+ sol:`<ol><li>P(D) = ${a+b}/${T} = <b>${n(PA,4)}</b></li><li>P(D∩B) = ${a}/${T} = <b>${n(PAB,4)}</b></li><li>P(D|B) = ${a}/${a+c} = <b>${n(PAgB,4)}</b></li><li>P(D)·P(B) = ${n(PA,4)}·${n(PB,4)} = ${n(PA*PB,4)} ${ind?'=':'≠'} P(D∩B): <b>${ind?'sí':'no'} son independientes</b></li></ol>`}}},
+{id:'union',name:'Unión, intersección y contrario',make(){const a=R(2,7)/10,b=R(2,7)/10,i=Math.round(R(1,Math.floor(Math.min(a,b)*10))*10)/100,u=a+b-i;
+ return{stmt:`<p>P(A) = ${n(a)}, P(B) = ${n(b)} y P(A∩B) = ${n(i)}.</p>`,asks:[{l:'a) P(A∪B)',a:u},{l:'b) P(Ā∩B̄)',a:1-u},{l:'c) P(A|B)',a:i/b}],
+ sol:`<ol><li>P(A∪B) = ${n(a)} + ${n(b)} − ${n(i)} = <b>${n(u)}</b></li><li>P(Ā∩B̄) = 1 − P(A∪B) = <b>${n(1-u)}</b> (leyes de De Morgan)</li><li>P(A|B) = ${n(i)}/${n(b)} = <b>${n(i/b,4)}</b></li></ol>`}}},
+{id:'laplace',name:'Regla de Laplace con urnas',make(){const r=R(2,8),v=R(2,8),t=r+v,p2=r*(r-1)/(t*(t-1)),pd=2*r*v/(t*(t-1));
+ return{stmt:`<p>Una urna tiene ${r} bolas rojas y ${v} verdes. Se sacan dos bolas sin reemplazamiento.</p>`,asks:[{l:'a) P(las dos rojas)',a:p2},{l:'b) P(una de cada color)',a:pd}],
+ sol:`<ol><li>P(RR) = ${r}/${t} · ${r-1}/${t-1} = <b>${n(p2,4)}</b></li><li>P(RV) + P(VR) = ${r}/${t}·${v}/${t-1} + ${v}/${t}·${r}/${t-1} = <b>${n(pd,4)}</b></li></ol>`}}},
+/* m8 */
+{id:'normal',name:'Probabilidades con la normal',make(){const mu=R(10,80)*5,s=R(2,15)*2,a=mu-R(1,15)*s/5|0,b=mu+R(1,15)*s/5|0,za=z2((a-mu)/s),zb=z2((b-mu)/s),p1=Phi(zb),p2=1-Phi(za),p3=Phi(zb)-Phi(za);
+ return{stmt:`<p>X ~ N(${mu}, ${s}). Calcula (redondea z a dos decimales y usa la tabla):</p>`,asks:[{l:`a) P(X ≤ ${b})`,a:p1},{l:`b) P(X ≥ ${a})`,a:p2},{l:`c) P(${a} ≤ X ≤ ${b})`,a:p3}],
+ sol:`<ol><li>z = (${b} − ${mu})/${s} = ${n(zb)} → P(Z ≤ ${n(zb)}) = <b>${n(p1,4)}</b></li><li>z = (${a} − ${mu})/${s} = ${n(za)} → P(Z ≥ ${n(za)}) = ${za<0?`P(Z ≤ ${n(-za)})`:`1 − P(Z ≤ ${n(za)})`} = <b>${n(p2,4)}</b></li><li>P(${n(za)} ≤ Z ≤ ${n(zb)}) = ${n(Phi(zb),4)} − ${n(Phi(za),4)} = <b>${n(p3,4)}</b></li></ol>`}}},
+{id:'normaltrans',name:'Normal: porcentajes en un problema',make(){const mu=R(150,190),s=R(5,12),c=mu+R(-12,12),z=z2((c-mu)/s),p=1-Phi(z),N=R(2,10)*100;
+ return{stmt:`<p>La estatura de un grupo sigue una N(${mu}, ${s}) en cm. ¿Qué porcentaje mide más de ${c} cm? Si hay ${N} personas, ¿cuántas esperas que superen esa estatura?</p>`,asks:[{l:'Porcentaje (%)',a:p*100},{l:'Número de personas (redondeado)',a:Math.round(p*N)}],
+ sol:`<ol><li>z = (${c} − ${mu})/${s} = ${n(z)}</li><li>P(X > ${c}) = ${z>=0?`1 − P(Z ≤ ${n(z)})`:`P(Z ≤ ${n(-z)})`} = ${n(p,4)} → <b>${n(p*100)} %</b></li><li>${N} · ${n(p,4)} ≈ <b>${Math.round(p*N)} personas</b></li></ol>`}}},
+{id:'binom',name:'Distribución binomial',make(){const nn=R(4,8),p=R(1,9)/10,k=R(0,nn),C=(a,b)=>{let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return r},P=C(nn,k)*p**k*(1-p)**(nn-k);
+ return{stmt:`<p>La probabilidad de que un cliente compre es ${n(p)}. Entran ${nn} clientes. Calcula la probabilidad de que compren exactamente ${k} y la media de compradores.</p>`,asks:[{l:`P(X = ${k})`,a:P},{l:'Media',a:nn*p}],
+ sol:`<ol><li>X ~ B(${nn}, ${n(p)})</li><li>P(X = ${k}) = C(${nn}, ${k}) · ${n(p)}<sup>${k}</sup> · ${n(1-p)}<sup>${nn-k}</sup> = ${C(nn,k)} · … = <b>${n(P,4)}</b></li><li>Media = n·p = <b>${n(nn*p)}</b></li></ol>`}}},
+/* m9 */
+{id:'icmedia',name:'Intervalo de confianza para la media',make(){const cf=pick([90,95,99]),z=ZC[cf],s=R(2,20),nn=R(5,20)**2,x=R(20,200)+R(0,9)/10,E=z*s/Math.sqrt(nn);
+ return{stmt:`<p>Una variable tiene desviación típica σ = ${s}. En una muestra de ${nn} individuos la media es ${n(x)}. Calcula el intervalo de confianza al ${cf} %.</p>`,asks:[{l:'Error máximo E',a:E},{l:'Extremo inferior',a:x-E},{l:'Extremo superior',a:x+E}],
+ sol:`<ol><li>z<sub>α/2</sub> = ${n(z,3)}</li><li>E = ${n(z,3)} · ${s}/√${nn} = <b>${n(E,4)}</b></li><li>IC = (${n(x)} − ${n(E,4)}, ${n(x)} + ${n(E,4)}) = <b>(${n(x-E,4)}, ${n(x+E,4)})</b></li></ol>`}}},
+{id:'tamano',name:'Tamaño de la muestra',make(){const cf=pick([90,95,99]),z=ZC[cf],s=R(3,25),E=R(1,6)/2,v=(z*s/E)**2,nn=Math.ceil(v-1e-9);
+ return{stmt:`<p>σ = ${s}. ¿Qué tamaño mínimo de muestra hace falta para que el error sea como mucho ${n(E)} con una confianza del ${cf} %?</p>`,asks:[{l:'Tamaño mínimo n',a:nn}],
+ sol:`<ol><li>n = (z·σ/E)² = (${n(z,3)}·${s}/${n(E)})² = ${n(v,2)}</li><li>Se redondea hacia arriba: <b>n = ${nn}</b></li></ol>`}}},
+{id:'icprop',name:'Intervalo para una proporción',make(){const cf=pick([90,95,99]),z=ZC[cf],nn=R(4,20)*50,k=R(Math.round(nn*0.1),Math.round(nn*0.9)),p=k/nn,E=z*Math.sqrt(p*(1-p)/nn);
+ return{stmt:`<p>En una encuesta a ${nn} personas, ${k} dicen que usan el transporte público. Calcula el intervalo de confianza al ${cf} % para la proporción.</p>`,asks:[{l:'p̂',a:p},{l:'Error E',a:E},{l:'Extremo inferior',a:p-E},{l:'Extremo superior',a:p+E}],
+ sol:`<ol><li>p̂ = ${k}/${nn} = ${n(p,4)}</li><li>E = ${n(z,3)}·√(${n(p,4)}·${n(1-p,4)}/${nn}) = <b>${n(E,4)}</b></li><li>IC = <b>(${n(p-E,4)}, ${n(p+E,4)})</b></li></ol>`}}},
+{id:'distmed',name:'Distribución de la media muestral',make(){const mu=R(50,200),s=R(5,30),nn=R(4,12)**2,se=s/Math.sqrt(nn),c=mu+R(1,25)/10*se,z=z2((c-mu)/se),p=1-Phi(z);
+ return{stmt:`<p>Una población tiene media ${mu} y desviación ${s}. Se toman muestras de ${nn} individuos. ¿Cuál es la probabilidad de que la media muestral sea mayor que ${n(c,2)}?</p>`,asks:[{l:'Desviación de la media σ/√n',a:se},{l:'Probabilidad',a:p}],
+ sol:`<ol><li>X̄ ~ N(${mu}, ${s}/√${nn}) = N(${mu}, ${n(se,4)})</li><li>z = (${n(c,2)} − ${mu})/${n(se,4)} = ${n(z)}</li><li>P(X̄ > ${n(c,2)}) = 1 − P(Z ≤ ${n(z)}) = <b>${n(p,4)}</b></li></ol>`}}}
+];
+MG.forEach(g=>GENS[g.id]=g);
+
+/* ============ MATEMÁTICAS · BANCO, GLOSARIO Y DIBUJOS ============ */
+const rep=(ids,k)=>ids.flatMap(id=>Array.from({length:k},()=>['N',id]));
+BANK.m1=[...rep(['msuma','mprod','mdet','minv','mecu','mpar'],3),
+['T','¿Cuándo se pueden multiplicar dos matrices A y B? ¿Qué dimensión tiene el resultado?','Cuando el número de columnas de A es igual al número de filas de B. Si A es m×n y B es n×p, el producto es m×p.'],
+['T','¿Qué es la matriz traspuesta?','La que se obtiene cambiando filas por columnas. Si A es m×n, Aᵗ es n×m.'],
+['T','¿Cuándo es simétrica una matriz?','Cuando es cuadrada y coincide con su traspuesta: A = Aᵗ.'],
+['T','¿Qué condición debe cumplir una matriz para tener inversa?','Ser cuadrada y tener determinante distinto de cero.'],
+['T','Si A·X = B, ¿cómo se despeja X? ¿Y si X·A = B?','A·X = B → X = A⁻¹·B. X·A = B → X = B·A⁻¹. La inversa va en el mismo lado en que estaba A.'],
+['T','¿Es conmutativo el producto de matrices? Justifícalo.','No, en general A·B ≠ B·A. Incluso puede que uno de los dos productos ni exista por las dimensiones.'],
+['M','Si A es 2×3 y B es 3×4, A·B es…',['2×4','3×3','2×3','No se puede'],0,'(2×3)·(3×4) = 2×4.'],
+['M','El determinante de ((2, 3), (1, 4)) es…',['5','11','−5','8'],0,'2·4 − 3·1 = 5.'],
+['M','Una matriz con determinante 0 es…',['Singular','Regular','Simétrica','La identidad'],0,'No tiene inversa.'],
+['M','A·I = …',['A','I','0','Aᵗ'],0,'La identidad es el elemento neutro del producto.'],
+['M','(Aᵗ)ᵗ = …',['A','Aᵗ','I','A⁻¹'],0,'Trasponer dos veces deja la matriz igual.'],
+['M','Si |A| = 3, entonces |A⁻¹| = …',['1/3','3','−3','9'],0,'|A⁻¹| = 1/|A|.']];
+BANK.m2=[...rep(['sis2','sis3','sisprob','sisdisc'],4),
+['T','Clasifica los sistemas según su número de soluciones.','Compatible determinado (una solución), compatible indeterminado (infinitas) e incompatible (ninguna).'],
+['T','¿Qué métodos conoces para resolver un sistema?','Sustitución, igualación, reducción, Gauss, Cramer o matriz inversa. Todos son válidos.'],
+['T','¿Cómo se escribe un sistema en forma matricial?','A·X = B, con A la matriz de coeficientes, X la de incógnitas y B la de términos independientes.'],
+['T','Si el determinante de la matriz de coeficientes de un sistema 3×3 es distinto de cero, ¿qué tipo de sistema es?','Compatible determinado: tiene una única solución.'],
+['T','¿Qué pasos sigues para plantear un problema con un sistema?','Definir las incógnitas, traducir cada dato a una ecuación, resolver, comprobar y responder con unidades.'],
+['C','Unas entradas cuestan 5 € (niños) y 8 € (adultos). Se venden 100 y se recaudan 650 €. Plantea el sistema.','x + y = 100; 5x + 8y = 650 (x niños, y adultos). Solución: x = 50, y = 50.'],
+['C','La suma de dos números es 20 y su diferencia 4. ¿Cuáles son?','x + y = 20; x − y = 4 → x = 12, y = 8.'],
+['M','Un sistema con infinitas soluciones es…',['Compatible indeterminado','Compatible determinado','Incompatible','Homogéneo siempre'],0,'Tiene más de una solución.'],
+['M','Un sistema sin solución es…',['Incompatible','Compatible determinado','Compatible indeterminado','Homogéneo'],0,'Las ecuaciones se contradicen.'],
+['M','Cramer se puede usar si…',['|A| ≠ 0','|A| = 0','El sistema es incompatible','Hay más incógnitas que ecuaciones'],0,'Se divide entre |A|.'],
+['M','x + y = 3 y 2x + 2y = 6 forman un sistema…',['Compatible indeterminado','Incompatible','Compatible determinado','Imposible de clasificar'],0,'La segunda es el doble de la primera.'],
+['M','x + y = 3 y x + y = 5 forman un sistema…',['Incompatible','Compatible determinado','Compatible indeterminado','Homogéneo'],0,'La misma expresión no puede valer 3 y 5.'],
+['M','¿Qué método es obligatorio en la PAU?',['Ninguno: vale cualquiera bien hecho','Gauss','Cramer','Sustitución'],0,'Lo importante es que el proceso esté explicado.'],
+['M','Un sistema homogéneo (términos independientes nulos) siempre es…',['Compatible','Incompatible','Indeterminado','Sin solución'],0,'Al menos tiene la solución (0, 0, 0).']];
+BANK.m3=[...rep(['plmax','plprob'],8),
+['T','¿Qué es la región factible?','El conjunto de puntos del plano que cumplen todas las restricciones a la vez.'],
+['T','¿Dónde se alcanza el óptimo de una función objetivo lineal en una región acotada?','En un vértice de la región factible (o en todo un lado si dos vértices dan el mismo valor).'],
+['T','¿Cómo sabes qué semiplano representa una inecuación?','Se dibuja la recta y se prueba un punto que no esté en ella, por ejemplo el (0, 0): si cumple la inecuación, ese lado es el bueno.'],
+['T','¿Qué ocurre si dos vértices dan el mismo valor máximo?','Hay infinitas soluciones: todos los puntos del segmento que los une.'],
+['T','Cita los pasos para resolver un problema de programación lineal.','Variables, restricciones, función objetivo, región factible, vértices, evaluar la función y responder.'],
+['T','¿Qué es la función objetivo?','La función lineal F(x, y) = ax + by que se quiere maximizar o minimizar.'],
+['C','Un problema dice «como mucho 40 horas» y «al menos 10 unidades del producto A». Escribe las restricciones.','Si x son unidades de A, y de B, y cada una lleva una hora: x + y ≤ 40; x ≥ 10.'],
+['M','El punto (0, 0) cumple 3x + 2y ≤ 12. Entonces la región está…',['En el lado de la recta que contiene al origen','En el lado contrario al origen','Sobre la recta','En el eje X'],0,'El punto de prueba lo indica.'],
+['M','Si la región factible no está acotada…',['Puede que no exista máximo','Siempre hay máximo','No hay solución nunca','El óptimo está en el origen'],0,'La función puede crecer sin límite.'],
+['M','Las restricciones x ≥ 0 e y ≥ 0 se llaman…',['De no negatividad','De optimización','Objetivo','De igualdad'],0,'Las cantidades no pueden ser negativas.'],
+['M','Un vértice de la región se calcula…',['Resolviendo el sistema de las dos rectas que se cortan','Derivando la función objetivo','Con la regla de Barrow','Con el determinante'],0,'Es la intersección de dos rectas.'],
+['M','F(x, y) = 3x + 2y en el vértice (4, 5) vale…',['22','20','23','17'],0,'3·4 + 2·5 = 22.'],
+['M','La programación lineal busca…',['Optimizar una función con restricciones','Calcular límites','Resolver ecuaciones de segundo grado','Calcular probabilidades'],0,'Máximo o mínimo.'],
+['M','Una región factible acotada tiene forma de…',['Polígono','Parábola','Círculo','Recta'],0,'Está limitada por rectas.']];
+BANK.m4=[...rep(['liminf','asint','tvm','cont'],4),
+['T','¿Cuándo existe el límite de una función en un punto?','Cuando existen los límites laterales y son iguales.'],
+['T','¿Qué tres condiciones debe cumplir una función para ser continua en x = a?','Que exista f(a), que exista el límite en a y que ambos coincidan.'],
+['T','Explica los tipos de discontinuidad.','Evitable (el límite existe pero no coincide con f(a)), de salto finito (límites laterales distintos) y de salto infinito (algún límite lateral es infinito).'],
+['T','¿Cómo se calcula una asíntota vertical?','Se buscan los valores que anulan el denominador y no el numerador, y se comprueba que el límite es infinito.'],
+['T','¿Cuándo hay asíntota horizontal?','Cuando el límite de la función en el infinito es un número b: y = b.'],
+['T','¿Qué mide la tasa de variación media?','El cambio medio de la función por unidad en un intervalo: (f(b) − f(a))/(b − a).'],
+['M','El límite en el infinito de (3x² + 1)/(x² − 4) es…',['3','0','+∞','1/4'],0,'Grados iguales: 3/1.'],
+['M','El límite en el infinito de (x + 1)/(x² + 5) es…',['0','1','+∞','1/5'],0,'Grado del numerador menor.'],
+['M','f(x) = 1/(x − 2) tiene una asíntota vertical en…',['x = 2','x = −2','y = 0','No tiene'],0,'Se anula el denominador.'],
+['M','Si los límites laterales en un punto son 3 y 5, la discontinuidad es…',['De salto finito','Evitable','De salto infinito','No hay discontinuidad'],0,'Son distintos y finitos.'],
+['M','La indeterminación ∞/∞ se resuelve en cocientes de polinomios…',['Comparando grados','Multiplicando por el conjugado','Con Barrow','No se puede'],0,'Se dividen por la mayor potencia.'],
+['M','f(x) = (2x + 1)/(x − 3) tiene asíntota horizontal…',['y = 2','y = 1/3','y = 0','x = 3'],0,'Cociente de coeficientes principales.'],
+['M','Un polinomio es continuo…',['En todos los reales','Solo en x > 0','Solo en los enteros','Nunca'],0,'No tiene problemas de definición.'],
+['M','La TVM de f(x) = x² en [1, 3] es…',['4','8','2','9'],0,'(9 − 1)/(3 − 1) = 4.']];
+BANK.m5=[...rep(['deriv','tang','extr','optim'],4),
+['T','¿Qué significa geométricamente la derivada en un punto?','Es la pendiente de la recta tangente a la gráfica en ese punto.'],
+['T','Escribe la ecuación de la recta tangente en x = a.','y − f(a) = f′(a)·(x − a).'],
+['T','¿Cómo se estudia el crecimiento de una función?','Con el signo de f′: si f′ > 0 crece; si f′ < 0 decrece.'],
+['T','¿Cómo se sabe si un punto crítico es máximo o mínimo?','Si f′ pasa de positiva a negativa es máximo; de negativa a positiva, mínimo. También: f″ < 0 máximo, f″ > 0 mínimo.'],
+['T','¿Qué es un punto de inflexión?','Un punto donde la función cambia de curvatura (de cóncava a convexa o al revés).'],
+['T','¿Qué hace falta para que una función a trozos sea derivable en el punto de unión?','Que sea continua en ese punto y que las derivadas laterales coincidan.'],
+['M','La derivada de 3x⁴ es…',['12x³','3x³','12x⁴','4x³'],0,'n·xⁿ⁻¹ multiplicado por el coeficiente.'],
+['M','La derivada de eˣ es…',['eˣ','x·eˣ⁻¹','1/x','e'],0,'Es su propia derivada.'],
+['M','La derivada de ln x es…',['1/x','ln x','x','eˣ'],0,'Regla básica.'],
+['M','Si f′(2) = 0 y f″(2) > 0, en x = 2 hay…',['Un mínimo','Un máximo','Un punto de inflexión','Una asíntota'],0,'f″ positiva: convexa, mínimo.'],
+['M','Si f′(x) < 0 en un intervalo, f es…',['Decreciente','Creciente','Constante','Convexa'],0,'Pendiente negativa.'],
+['M','La derivada de una constante es…',['0','1','La misma constante','x'],0,'No varía.'],
+['M','La derivada de (x² + 1)³ es…',['6x(x² + 1)²','3(x² + 1)²','3(2x)²','6x³'],0,'Regla de la cadena.'],
+['M','En optimización, después de derivar e igualar a cero hay que…',['Comprobar si es máximo o mínimo','Integrar','Calcular el límite','Nada más'],0,'Con f″ o con el signo de f′.']];
+BANK.m6=[...rep(['intdef','area1','area2','primc'],4),
+['T','¿Qué es una primitiva de f?','Una función F cuya derivada es f. Todas las primitivas se diferencian en una constante.'],
+['T','Enuncia la regla de Barrow.','∫ₐᵇ f(x) dx = F(b) − F(a), siendo F una primitiva de f.'],
+['T','¿Cómo calculas el área entre una función y el eje X si la función cambia de signo?','Se calculan los cortes con el eje X, se integra en cada trozo y se suman los valores absolutos.'],
+['T','¿Cómo se calcula el área entre dos curvas?','Se hallan sus puntos de corte y se integra (la de arriba − la de abajo) entre ellos.'],
+['T','¿Por qué se pone + C en una integral indefinida?','Porque la derivada de una constante es cero: hay infinitas primitivas.'],
+['M','∫ x³ dx = …',['x⁴/4 + C','3x² + C','x⁴ + C','4x⁴ + C'],0,'Se suma uno al exponente y se divide.'],
+['M','∫ 1/x dx = …',['ln |x| + C','−1/x² + C','x + C','eˣ + C'],0,'Integral inmediata.'],
+['M','∫₀² 3x² dx = …',['8','12','6','4'],0,'[x³]₀² = 8.'],
+['M','Si una integral definida da negativo, la función en ese intervalo está…',['Por debajo del eje X','Por encima del eje X','Sobre el eje Y','No se puede saber'],0,'El área se toma en valor absoluto.'],
+['M','∫ eˣ dx = …',['eˣ + C','x·eˣ + C','eˣ⁺¹ + C','ln x + C'],0,'Integral inmediata.'],
+['M','∫ 5 dx = …',['5x + C','5 + C','0','x⁵ + C'],0,'Constante por x.'],
+['M','El área de un recinto…',['Siempre es positiva','Puede ser negativa','Siempre es 1','Es la derivada'],0,'Es una medida.'],
+['M','∫₁³ 2x dx = …',['8','4','9','6'],0,'[x²]₁³ = 9 − 1 = 8.'],
+['M','Para hallar el área entre f y g lo primero es…',['Calcular dónde se cortan','Derivar','Calcular el límite','Hacer la tabla'],0,'Los cortes son los límites de integración.']];
+BANK.m7=[...rep(['bayes','tabla','union','laplace'],4),
+['T','Enuncia la regla de Laplace.','P(A) = casos favorables / casos posibles, si todos los resultados son equiprobables.'],
+['T','¿Qué son dos sucesos incompatibles?','Los que no pueden ocurrir a la vez: A∩B = ∅.'],
+['T','¿Cuándo son independientes dos sucesos?','Cuando P(A∩B) = P(A)·P(B), o lo que es igual, P(A|B) = P(A).'],
+['T','Escribe la fórmula de la probabilidad condicionada.','P(A|B) = P(A∩B)/P(B).'],
+['T','Enuncia el teorema de la probabilidad total.','Si A₁, …, Aₙ forman un sistema completo, P(B) = Σ P(Aᵢ)·P(B|Aᵢ).'],
+['T','¿Para qué sirve el teorema de Bayes?','Para calcular la probabilidad de una causa conocido el efecto: P(Aᵢ|B).'],
+['M','P(Ā) = …',['1 − P(A)','P(A)','1 + P(A)','0'],0,'Suceso contrario.'],
+['M','Si A y B son incompatibles, P(A∪B) = …',['P(A) + P(B)','P(A)·P(B)','P(A) − P(B)','1'],0,'No hay intersección que restar.'],
+['M','En un árbol, la probabilidad de un camino se obtiene…',['Multiplicando las ramas','Sumando las ramas','Restando','Dividiendo'],0,'Regla del producto.'],
+['M','«Sabiendo que ha salido defectuosa, ¿de qué máquina…?» se resuelve con…',['Bayes','Laplace','La binomial','La normal'],0,'Es una probabilidad «a posteriori».'],
+['M','La probabilidad de un suceso seguro es…',['1','0','0,5','Depende'],0,'Ocurre siempre.'],
+['M','P(A∪B) = …',['P(A) + P(B) − P(A∩B)','P(A) + P(B)','P(A)·P(B)','1 − P(A∩B)'],0,'Se resta lo que se cuenta dos veces.'],
+['M','Al lanzar un dado, P(número par) = …',['1/2','1/3','1/6','2/3'],0,'3 casos favorables de 6.'],
+['M','P(Ā∩B̄) es igual a…',['1 − P(A∪B)','1 − P(A∩B)','P(A)·P(B)','0'],0,'Leyes de De Morgan.']];
+BANK.m8=[...rep(['normal','normaltrans','binom'],5),
+['T','Describe la forma de la distribución normal.','Campana simétrica respecto a la media μ; su anchura depende de σ.'],
+['T','¿Qué es tipificar?','Pasar de X ~ N(μ, σ) a Z ~ N(0, 1) con Z = (X − μ)/σ.'],
+['T','¿Cómo calculas P(Z ≥ a) con la tabla?','1 − P(Z ≤ a).'],
+['T','¿Cómo calculas P(Z ≤ −a)?','Por simetría: 1 − P(Z ≤ a).'],
+['T','¿Cuándo se usa la distribución binomial?','Cuando se repite n veces una prueba independiente con dos resultados (éxito o fracaso) y probabilidad de éxito p constante.'],
+['T','¿Cuándo se puede aproximar una binomial por una normal?','Cuando n·p ≥ 5 y n·q ≥ 5. Se usa N(np, √(npq)) con corrección de continuidad.'],
+['M','En una normal, P(X ≤ μ) = …',['0,5','1','0','Depende de σ'],0,'Simetría respecto a la media.'],
+['M','P(Z ≤ 1,96) ≈ …',['0,975','0,95','0,5','0,9'],0,'Valor de tabla.'],
+['M','La media de una B(20; 0,3) es…',['6','0,3','20','14'],0,'n·p = 6.'],
+['M','Si σ aumenta, la campana…',['Se hace más ancha y baja','Se estrecha','Se desplaza','No cambia'],0,'Más dispersión.'],
+['M','Z = (X − μ)/σ sigue una…',['N(0, 1)','N(μ, σ)','B(n, p)','N(1, 0)'],0,'Normal estándar.'],
+['M','P(−1 ≤ Z ≤ 1) es aproximadamente…',['0,68','0,95','0,5','0,99'],0,'Regla del 68-95-99,7.'],
+['M','En la binomial, q = …',['1 − p','p','n·p','√p'],0,'Probabilidad de fracaso.'],
+['M','P(Z = 1) en una normal es…',['0','0,84','0,5','1'],0,'En una variable continua la probabilidad de un punto es cero.'],
+['M','P(Z ≥ 0) = …',['0,5','0','1','0,84'],0,'Simetría.']];
+BANK.m9=[...rep(['icmedia','tamano','icprop','distmed'],4),
+['T','Diferencia población y muestra.','Población: todos los individuos que se estudian. Muestra: el subconjunto que se analiza.'],
+['T','Explica el muestreo aleatorio estratificado.','Se divide la población en grupos (estratos) y se toma de cada uno un número de individuos proporcional a su tamaño.'],
+['T','¿Qué dice el teorema central del límite?','Que para muestras grandes (n ≥ 30) la media muestral sigue aproximadamente una N(μ, σ/√n), sea cual sea la población.'],
+['T','¿Qué es el error máximo de estimación?','La mitad de la amplitud del intervalo: E = z·σ/√n.'],
+['T','¿Cómo afecta aumentar la confianza al intervalo?','Lo hace más ancho: aumenta el error.'],
+['T','¿Cómo afecta aumentar el tamaño de la muestra al error?','Lo reduce, porque n está en el denominador (√n).'],
+['M','El valor crítico para el 95 % de confianza es…',['1,96','1,645','2,575','0,95'],0,'z₀,₀₂₅.'],
+['M','El valor crítico para el 90 % de confianza es…',['1,645','1,96','2,575','1,28'],0,'z₀,₀₅.'],
+['M','El valor crítico para el 99 % de confianza es…',['2,575','1,96','3','2,33'],0,'z₀,₀₀₅.'],
+['M','La media muestral tiene desviación típica…',['σ/√n','σ','σ·n','σ/n'],0,'Error típico.'],
+['M','Si el intervalo es (48, 52), el error es…',['2','4','50','52'],0,'La mitad de la amplitud.'],
+['M','Si el intervalo es (48, 52), la media muestral es…',['50','48','52','4'],0,'El centro del intervalo.'],
+['M','El tamaño de muestra calculado se redondea…',['Hacia arriba','Hacia abajo','Al entero más próximo','No se redondea'],0,'Para garantizar el error pedido.'],
+['M','Para reducir el error a la mitad, el tamaño de la muestra debe…',['Multiplicarse por 4','Multiplicarse por 2','Dividirse entre 2','No cambiar'],0,'El error depende de 1/√n.']];
+Object.assign(GLOS,{
+m1:[['Matriz','Tabla de números en filas y columnas'],['Traspuesta','Matriz que resulta de cambiar filas por columnas'],['Simétrica','Matriz que coincide con su traspuesta'],['Identidad','Matriz con unos en la diagonal y ceros fuera'],['Determinante','Número asociado a una matriz cuadrada'],['Inversa','Matriz que multiplicada por A da la identidad'],['Singular','Matriz cuyo determinante es cero'],['Diagonal','Elementos aᵢᵢ de una matriz cuadrada'],['Sarrus','Regla para calcular determinantes de orden 3'],['Nula','Matriz con todos sus elementos iguales a cero']],
+m2:[['Sistema','Conjunto de ecuaciones que deben cumplirse a la vez'],['Compatible','Sistema que tiene solución'],['Incompatible','Sistema que no tiene solución'],['Determinado','Sistema con una única solución'],['Indeterminado','Sistema con infinitas soluciones'],['Gauss','Método que escalona el sistema haciendo ceros'],['Cramer','Método que resuelve sistemas con determinantes'],['Parámetro','Letra cuyo valor cambia el tipo de sistema'],['Homogéneo','Sistema con todos los términos independientes nulos'],['Incógnita','Valor desconocido que hay que hallar']],
+m3:[['Restricción','Inecuación que limita los valores posibles'],['Región factible','Zona que cumple todas las restricciones'],['Vértice','Punto donde se cortan dos rectas de la región'],['Objetivo','Función que se quiere maximizar o minimizar'],['Acotada','Región cerrada y limitada'],['Óptimo','Mejor valor de la función objetivo'],['Inecuación','Desigualdad con incógnitas'],['Semiplano','Cada una de las dos partes en que una recta divide el plano']],
+m4:[['Límite','Valor al que se acerca la función'],['Continua','Función sin saltos en un punto'],['Asíntota','Recta a la que se acerca la gráfica sin llegar a tocarla'],['Vertical','Asíntota de la forma x = a'],['Horizontal','Asíntota de la forma y = b'],['Oblicua','Asíntota de la forma y = mx + n'],['Evitable','Discontinuidad en la que existe el límite'],['Salto','Discontinuidad con límites laterales distintos'],['Indeterminación','Expresión como ∞/∞ o 0/0'],['Laterales','Límites por la izquierda y por la derecha']],
+m5:[['Derivada','Pendiente de la recta tangente en un punto'],['Tangente','Recta que toca la curva en un punto con su misma pendiente'],['Máximo','Punto donde la función pasa de crecer a decrecer'],['Mínimo','Punto donde la función pasa de decrecer a crecer'],['Inflexión','Punto donde cambia la curvatura'],['Creciente','Función con derivada positiva'],['Convexa','Función con segunda derivada positiva'],['Cadena','Regla para derivar funciones compuestas'],['Optimización','Buscar el máximo o mínimo de una función en un problema'],['Monotonía','Estudio del crecimiento y decrecimiento']],
+m6:[['Primitiva','Función cuya derivada es la dada'],['Integral','Operación inversa de la derivada'],['Barrow','Regla para calcular integrales definidas'],['Área','Medida del recinto bajo una curva'],['Constante','La C que se suma a la integral indefinida'],['Definida','Integral entre dos límites'],['Indefinida','Conjunto de todas las primitivas'],['Recinto','Región del plano limitada por curvas']],
+m7:[['Suceso','Resultado o conjunto de resultados de un experimento'],['Laplace','Regla de casos favorables entre casos posibles'],['Incompatibles','Sucesos que no pueden ocurrir a la vez'],['Independientes','Sucesos en los que uno no influye en el otro'],['Condicionada','Probabilidad sabiendo que ha ocurrido otro suceso'],['Bayes','Teorema para calcular la probabilidad de una causa'],['Árbol','Diagrama para experimentos en varias etapas'],['Contrario','Suceso que ocurre cuando no ocurre A'],['Muestral','Espacio con todos los resultados posibles'],['Total','Teorema que suma las probabilidades de todos los caminos']],
+m8:[['Normal','Distribución con forma de campana'],['Tipificar','Pasar a una normal de media 0 y desviación 1'],['Media','Centro de la distribución normal'],['Desviación','Medida de la dispersión de los datos'],['Binomial','Distribución que cuenta éxitos en n pruebas'],['Simetría','Propiedad de la normal respecto a su media'],['Campana','Forma de la gráfica de la normal'],['Éxito','Resultado que se cuenta en la binomial']],
+m9:[['Población','Conjunto completo de individuos que se estudia'],['Muestra','Parte de la población que se analiza'],['Estratificado','Muestreo que divide la población en grupos'],['Intervalo','Rango de valores donde se estima el parámetro'],['Confianza','Probabilidad de que el intervalo contenga el parámetro'],['Error','Mitad de la amplitud del intervalo'],['Estimador','Valor de la muestra que aproxima el de la población'],['Central del límite','Teorema que hace normal la media muestral']]});
+Object.assign(CLAS,{
+m1:{t:'¿Se pueden multiplicar? A·B',cats:['Sí','No'],it:[['A 2×3 · B 3×2','Sí'],['A 2×2 · B 3×2','No'],['A 3×1 · B 1×3','Sí'],['A 2×3 · B 2×3','No'],['A 1×4 · B 4×1','Sí'],['A 3×3 · B 2×2','No'],['A 2×2 · B 2×5','Sí'],['A 4×2 · B 4×2','No']]},
+m2:{t:'¿Qué tipo de sistema es?',cats:['Determinado','Indeterminado','Incompatible'],it:[['x + y = 3 · x − y = 1','Determinado'],['x + y = 3 · 2x + 2y = 6','Indeterminado'],['x + y = 3 · x + y = 4','Incompatible'],['|A| ≠ 0','Determinado'],['Ecuación 0 = 5 al escalonar','Incompatible'],['Ecuación 0 = 0 al escalonar','Indeterminado']]},
+m4:{t:'¿Qué tipo de asíntota es?',cats:['Vertical','Horizontal','Oblicua'],it:[['x = 3','Vertical'],['y = 2','Horizontal'],['y = 2x + 1','Oblicua'],['El denominador se anula','Vertical'],['Grados iguales en un cociente','Horizontal'],['Grado del numerador uno más','Oblicua']]},
+m5:{t:'Si en un punto f′ = 0 y…',cats:['Máximo','Mínimo'],it:[['f″ < 0','Máximo'],['f″ > 0','Mínimo'],['f′ pasa de + a −','Máximo'],['f′ pasa de − a +','Mínimo'],['La función es cóncava ahí','Máximo'],['La función es convexa ahí','Mínimo']]},
+m7:{t:'¿Qué herramienta usarías?',cats:['Laplace','Árbol','Bayes'],it:[['Sacar una carta de una baraja','Laplace'],['Elegir urna y luego bola','Árbol'],['Sabiendo que es defectuosa, ¿de qué máquina?','Bayes'],['Lanzar un dado','Laplace'],['Dos extracciones sin reemplazamiento','Árbol'],['Dado positivo en el test, ¿está enfermo?','Bayes']]},
+m9:{t:'¿Qué le pasa al error?',cats:['Aumenta','Disminuye'],it:[['Más confianza','Aumenta'],['Más muestra','Disminuye'],['Menos confianza','Disminuye'],['Menos muestra','Aumenta'],['Mayor σ','Aumenta'],['Menor σ','Disminuye']]}});
+{const A='#ff7a4d',B='#ffb547',Bl='#3d8bff',G='#21c38a';const ax=`<path d="M20 170H305M40 185V10" stroke="currentColor" stroke-width="2" opacity=".55"/>`;const sv=b=>`<svg viewBox="0 0 320 200" role="img" aria-hidden="true">${b}</svg>`;const tx=(x,y,t,c='currentColor')=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`;
+Object.assign(DG,{
+pl:sv(`${ax}<path d="M40 170L40 60L150 90L240 170Z" fill="${A}" opacity=".35"/><path d="M40 40L260 170M20 60L300 140" stroke="${Bl}" stroke-width="2.5"/>${[[40,170],[40,60],[150,90],[240,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${B}"/>`).join('')}${tx(115,135,'Región factible')}${tx(160,80,'vértice')}`),
+asint:sv(`${ax}<line x1="170" y1="10" x2="170" y2="190" stroke="${A}" stroke-dasharray="5 4" stroke-width="2"/><line x1="20" y1="80" x2="305" y2="80" stroke="${Bl}" stroke-dasharray="5 4" stroke-width="2"/><path d="M25 95Q120 92 160 150M180 15Q200 70 300 75" fill="none" stroke="currentColor" stroke-width="3"/>${tx(190,190,'x = a',A)}${tx(280,95,'y = b',Bl)}`),
+tangente:sv(`${ax}<path d="M40 160Q140 160 200 80T300 20" fill="none" stroke="currentColor" stroke-width="3"/><line x1="110" y1="160" x2="290" y2="10" stroke="${A}" stroke-width="2.5"/><circle cx="200" cy="85" r="6" fill="${B}"/>${tx(245,120,'pendiente = f′(a)',A)}`),
+area:sv(`${ax}<path d="M80 170L80 110Q150 40 240 90L240 170Z" fill="${G}" opacity=".4"/><path d="M40 140Q150 30 290 110" fill="none" stroke="currentColor" stroke-width="3"/>${tx(80,188,'a')}${tx(240,188,'b')}${tx(160,140,'∫ f(x) dx')}`),
+arbol:sv(`<circle cx="30" cy="100" r="6" fill="currentColor"/>${[[130,50,'A₁'],[130,150,'A₂']].map(([x,y,t])=>`<line x1="30" y1="100" x2="${x}" y2="${y}" stroke="${A}" stroke-width="2.5"/>${tx(x+14,y-8,t)}`).join('')}${[[130,50,260,25,'B'],[130,50,260,75,'B̄'],[130,150,260,125,'B'],[130,150,260,175,'B̄']].map(([a,b,x,y,t])=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${Bl}" stroke-width="2"/>${tx(x+16,y+4,t)}`).join('')}${tx(70,62,'P(A₁)','#ff7a4d')}${tx(200,30,'P(B|A₁)','#3d8bff')}`),
+campana:sv(`<path d="M20 175H305" stroke="currentColor" stroke-width="2" opacity=".55"/><path d="M20 172C90 170 110 30 162 30S235 170 305 172" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 172C90 170 110 30 162 30L162 175L20 175Z" fill="${A}" opacity=".35"/><line x1="162" y1="30" x2="162" y2="175" stroke="${B}" stroke-dasharray="4 4"/>${tx(162,192,'μ')}${tx(100,150,'0,5')}`)});}
+
+{const sj=SUBJECTS.find(x=>x.id==='macs');sj.title='Matemáticas CCSS II';sj.topics=REPASO.filter(r=>r.s==='macs').map(r=>({id:r.id,n:r.n,title:r.title,rep:r,intro:''}));}
 /* ============ EN LÍNEA: CLASE, RANKING Y PANEL DEL PROFE ============ */
 const SUPA={url:'https://iudfhgxbprvoxvlprque.supabase.co',key:'sb_publishable_FlG55ZO4r5C3rDj6u7pxwg_yx_Iz67p'};
 const online=()=>SUPA.url.startsWith('https://');
@@ -1297,6 +1703,7 @@ const SAY={
  repaso:['Elige un tema y repasamos lo más importante en un momento.','Repasar un ratito cada día vale más que darse un atracón.'],
  jtemas:['A jugar, pero que cuente como estudio.'],
  jugar:['Concentración, que esto puntúa.','¡Vamos a por el récord!'],
+ retomates:['Un intento al día. ¡A por la racha!'],
  reto:['Un intento al día. Hazlo antes de clase y compártelo en el grupo.'],
  bancos:['Elige tema y a practicar. Los numéricos cambian de datos cada vez.'],
  banco:['Primero intenta responder tú y luego mira la respuesta. Sin trampas.','Usa el filtro «Pendientes» para ir a lo que te falta.','Los de test y los numéricos se corrigen solos.'],
@@ -1359,24 +1766,24 @@ const V={
     <img class="rl" src="img/brazos.webp" alt="El profe Raúl, de brazos cruzados, apoyado en la tarjeta">
     <div class="bub" role="status">${SAY.home[0]}</div>
     <button class="tap" id="tapR" aria-label="Pedir un consejo al profe Raúl"></button>
-    <button class="subj" data-subj="edmn"><span class="tag">2º Bachillerato · PAU</span><b>Empresa y Diseño de Modelos de Negocio</b><span class="meta">${subj().topics.filter(t=>!t.soon).length} tema listo <span class="go">Entrar ${ICON.arrow}</span></span></button>
+    <button class="subj" data-subj="edmn"><span class="tag">2º Bachillerato · PAU</span><b>Empresa y Diseño de Modelos de Negocio</b><span class="meta">${subj().topics.filter(t=>!t.soon).length} temas <span class="go">Entrar ${ICON.arrow}</span></span></button>
   </div>
-  <h3 class="label">Próximamente</h3>
-  <div class="row2"><div class="item soon">${tile('math','#8f6bff,#c99bff')}<div><b>${SUBMETA.macs.short}</b><span>2º Bachillerato · PAU</span></div></div></div>
+  <h3 class="label">Más asignaturas</h3>
+  <button class="subj mathcard" data-subj="macs"><span class="tag">2º Bachillerato · PAU</span><b>Matemáticas Aplicadas a las CCSS II</b><span class="meta">9 temas <span class="go">Entrar ${ICON.arrow}</span></span></button>
   <p class="note">Tus récords se guardan en este móvil. <button class="linkb" data-go="profe">Soy profe</button></p>`},
  subject(){const s=subj(),m=SUBMETA[s.id];return `${topBar()}${backBtn('home','Inicio')}
   <section class="hero sm"><p class="kick">${m.lvl}</p><h2>${m.full}</h2></section>
   <button class="subj repcard" data-go="repaso"><span class="tag">Modo repaso</span><b>Repasamos</b><span class="meta">Lo más importante de cada tema, en diapositivas <span class="go">Empezar ${ICON.arrow}</span></span></button>
-  <button class="subj bankcard" data-go="bancos"><span class="tag">Practica</span><b>Banco de ejercicios</b><span class="meta">${Object.values(BANK).reduce((a,b)=>a+b.length,0)} ejercicios tipo PAU <span class="go">Practicar ${ICON.arrow}</span></span></button>
-  <div class="duo"><button class="subj small gamecard" data-go="jtemas"><span class="tag">Jugar</span><b>Juegos</b><span class="meta">Pasapalabra, millonario y más</span></button><button class="subj small retocard" data-go="reto"><span class="tag">Hoy</span><b>Reto del día</b><span class="meta">${(()=>{try{return JSON.parse(localStorage.getItem('sensReto')||'{}')[todayKey()]?'Hecho ✓':'Sin jugar'}catch(e){return ''}})()}</span></button></div>
-  <h3 class="label">Temas del libro</h3>
+  <button class="subj bankcard" data-go="bancos"><span class="tag">Practica</span><b>Banco de ejercicios</b><span class="meta">${subReps().reduce((a,r)=>a+BANK[r.id].length,0)} ejercicios tipo PAU <span class="go">Practicar ${ICON.arrow}</span></span></button>
+  <div class="duo"><button class="subj small gamecard" data-go="jtemas"><span class="tag">Jugar</span><b>Juegos</b><span class="meta">Pasapalabra, millonario y más</span></button><button class="subj small retocard" data-go="reto"><span class="tag">Hoy</span><b>Reto del día</b><span class="meta">${(()=>{try{return JSON.parse(localStorage.getItem(retoKey())||'{}')[todayKey()]?'Hecho ✓':'Sin jugar'}catch(e){return ''}})()}</span></button></div>
+  <h3 class="label">${S.subj==="macs"?"Temas":"Temas del libro"}</h3>
   <div class="list">${s.topics.map(t=>`<button class="item" data-topic="${t.id}"><span class="num on">${t.n}</span><div><b>${t.title}</b><span>${t.rep?t.rep.bloque:''}${t.gens?' · Apuntes, ejercicios, test y juegos':' · Repaso en diapositivas'}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
- repaso(){return `${topBar()}${backBtn('subject','Empresa')}
+ repaso(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}
   <section class="hero sm"><p class="kick">Modo repaso</p><h2>¿Qué tema repasamos?</h2><p class="lead">Diapositivas con lo más importante. Cada poco aparece el profe con un consejo.</p></section>
-  <div class="list">${REPASO.map(r=>`<button class="item" data-rep="${r.id}"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>${r.slides.length} diapositivas · ${r.bloque}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
- bancos(){return `${topBar()}${backBtn('subject','Empresa')}
+  <div class="list">${subReps().map(r=>`<button class="item" data-rep="${r.id}"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>${r.slides.length} diapositivas · ${r.bloque}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
+ bancos(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}
   <section class="hero sm"><p class="kick">Banco de ejercicios</p><h2>¿De qué tema practicamos?</h2><p class="lead">Teoría, casos prácticos, test y ejercicios numéricos con datos que cambian.</p></section>
-  <div class="list">${REPASO.map(r=>{const d=(S.done[r.id]||[]).length,t=BANK[r.id].length;return `<button class="item" data-bank="${r.id}" data-from="bancos"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>${t} ejercicios · ${d} hechos</span><i class="mini-bar"><i style="width:${d/t*100}%"></i></i></div><i class="chev">${ICON.arrow}</i></button>`}).join('')}</div>`},
+  <div class="list">${subReps().map(r=>{const d=(S.done[r.id]||[]).length,t=BANK[r.id].length;return `<button class="item" data-bank="${r.id}" data-from="bancos"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>${t} ejercicios · ${d} hechos</span><i class="mini-bar"><i style="width:${d/t*100}%"></i></i></div><i class="chev">${ICON.arrow}</i></button>`}).join('')}</div>`},
  banco(){const r=repOf(S.bank),b=BANK[S.bank];return `${topBar()}${backBtn(S.bankFrom||'bancos',S.bankFrom==='topic'?r.title:'Temas')}
   <section class="hero sm"><p class="kick">Tema ${r.n} · Banco de ejercicios</p><h2>${r.title}</h2></section>
   <div class="card bhead"><div class="prog"><i id="bprog"></i></div><span id="bcnt" class="cnt"></span></div>
@@ -1399,11 +1806,12 @@ const V={
  test(){const t=topic();return `${topBar()}${backBtn('topic',t.title)}<section class="hero sm"><p class="kick">Récord: ${S.best[t.id+'test']??'—'} / 10</p><h2>Test rápido</h2></section><div id="tbody" class="sec"></div>`},
  tarjetas(){const t=topic();return `${topBar()}${backBtn('topic',t.title)}<section class="hero sm"><p class="kick">${t.title}</p><h2>Tarjetas</h2></section><div id="fbody" class="sec"></div>`},
  juegos(){const r=repOf(S.jt||topic().rep.id);return `${topBar()}${backBtn(S.jFrom||'topic',S.jFrom==='jtemas'?'Temas':r.title)}<section class="hero sm"><p class="kick">Tema ${r.n} · Juegos</p><h2>${r.title}</h2></section>
-  <div class="list">${GAMES.map(([k,l,d,c])=>`<button class="item" data-game="${k}"><span class="ic" style="--g:linear-gradient(135deg,${c})">${GICON[k]}</span><div><b>${l}</b><span>${d}${S.best[r.id+k]!=null?' · Récord: '+(k==='millo'?n(S.best[r.id+k],0)+' €':S.best[r.id+k]):''}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
- jtemas(){return `${topBar()}${backBtn('subject','Empresa')}<section class="hero sm"><p class="kick">Juegos</p><h2>¿De qué tema jugamos?</h2></section>
-  <div class="list">${REPASO.map(r=>`<button class="item" data-jt="${r.id}" data-from="jtemas"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>Pasapalabra, millonario, clasifica y parejas</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
+  <div class="list">${GAMES.filter(g=>g[0]!=='clasi'||CLAS[r.id]).map(([k,l,d,c])=>`<button class="item" data-game="${k}"><span class="ic" style="--g:linear-gradient(135deg,${c})">${GICON[k]}</span><div><b>${l}</b><span>${d}${S.best[r.id+k]!=null?' · Récord: '+(k==='millo'?n(S.best[r.id+k],0)+' €':S.best[r.id+k]):''}</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
+ jtemas(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}<section class="hero sm"><p class="kick">Juegos</p><h2>¿De qué tema jugamos?</h2></section>
+  <div class="list">${subReps().map(r=>`<button class="item" data-jt="${r.id}" data-from="jtemas"><span class="num on">${r.n}</span><div><b>${r.title}</b><span>Pasapalabra, millonario, clasifica y parejas</span></div><i class="chev">${ICON.arrow}</i></button>`).join('')}</div>`},
  jugar(){const r=repOf(S.jt);return `${topBar()}${backBtn('juegos','Juegos')}<div class="card game2" id="gbox"></div>`},
- reto(){return `${topBar()}${backBtn('subject','Empresa')}<section class="hero sm"><p class="kick">Reto del día</p><h2>Un reto nuevo cada día</h2></section><div id="yo"></div><div class="card game2" id="gbox"></div><div id="rank"></div>`},
+ reto(){return `${topBar()}${backBtn('subject',SUBMETA[S.subj].short)}<section class="hero sm"><p class="kick">Reto del día</p><h2>Un reto nuevo cada día</h2></section><div id="yo"></div><div class="card game2" id="gbox"></div><div id="rank"></div>`},
+ retomates(){S.subj='macs';return V.reto()},
  profe(){return `${topBar()}${backBtn('home','Inicio')}<section class="hero sm"><p class="kick">Solo para el profe</p><h2>Panel del profe</h2></section><div id="pbox" class="sec"></div>`},
  metodos(){const t=topic();return `${topBar()}${backBtn('topic',t.title)}<section class="hero sm"><p class="kick">Para este tema y para todos</p><h2>Cómo estudiar</h2></section>
   <div class="card pomo"><p class="kick">Pomodoro</p><div class="timer" id="pt">25:00</div><div class="row"><button class="btn" id="p25">Estudiar 25</button><button class="btn ghost" id="p5">Descanso 5</button><button class="btn ghost" id="pst">Parar</button></div></div>
@@ -1431,6 +1839,7 @@ const AFTER={
  jugar(){GFN[S.game]($('gbox'),S.jt)},
  reto(){claseBox($('yo'),()=>rankingBox($('rank')));gReto($('gbox'));rankingBox($('rank'))},
  profe(){profePanel($('pbox'))},
+ retomates(){AFTER.reto()},
  metodos(){
    const show=()=>{const s=Math.max(0,Math.round((pomo.end-Date.now())/1000));const el=$('pt');if(el)el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;if(s===0&&pomo.id){clearInterval(pomo.id);pomo.id=0;say('metodos','¡Tiempo! Levántate, estira y bebe agua.')}};
    const go=m=>{clearInterval(pomo.id);pomo.end=Date.now()+m*60000;pomo.id=setInterval(show,500);show()};
@@ -1446,7 +1855,7 @@ function newEx(t){
   const e=g.make();
   $('exbody').innerHTML=`<h3>${g.name}</h3><div class="stmt">${e.stmt}</div>${e.asks.map((a,i)=>`<div class="ask"><label for="a${i}">${a.l}</label><div>${a.choice?`<select id="a${i}"><option value="">Elige…</option>${a.choice.map(c=>`<option>${c}</option>`).join('')}</select>`:`<input id="a${i}" inputmode="decimal" autocomplete="off">`}<span class="mk" id="m${i}"></span></div></div>`).join('')}
   <div class="row"><button class="btn" id="chk">Comprobar</button><button class="btn ghost" id="sh">Ver solución</button></div><button class="btn ghost" id="nx">Otro ejercicio</button><p class="msg" id="msg"></p><div class="sol" id="sol" hidden>${e.sol}</div>`;
-  $('chk').onclick=()=>{if(e.asks.every((a,i)=>!$('a'+i).value.trim())){say('ejercicios','Primero escribe tus resultados y luego compruebo.');return}let ok=0;e.asks.forEach((a,i)=>{const v=$('a'+i).value;let good;if(a.choice)good=v===a.a;else{const x=parseNum(v);good=isFinite(x)&&Math.abs(x-a.a)<=Math.max(0.011,Math.abs(a.a)*0.005)}ok+=good;const m=$('m'+i);m.textContent=good?'✓':'✗';m.className='mk '+(good?'good':'bad')});
+  $('chk').onclick=()=>{if(e.asks.every((a,i)=>!$('a'+i).value.trim())){say('ejercicios','Primero escribe tus resultados y luego compruebo.');return}let ok=0;e.asks.forEach((a,i)=>{const v=$('a'+i).value;let good;if(a.choice)good=v===a.a;else{const x=parseNum(v);good=isFinite(x)&&Math.abs(x-a.a)<=Math.max(0.006,Math.abs(a.a)*0.005)}ok+=good;const m=$('m'+i);m.textContent=good?'✓':'✗';m.className='mk '+(good?'good':'bad')});
     const all=ok===e.asks.length;$('msg').textContent=all?'¡Todo bien! Lee la interpretación: en la PAU también puntúa.':`${ok} de ${e.asks.length} correctas.`;if(all)$('sol').hidden=false;say(all?'right':'wrong')};
   $('sh').onclick=()=>{$('sol').hidden=!$('sol').hidden};
   $('nx').onclick=()=>{newEx(t);$('exbody').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -1492,7 +1901,7 @@ function gameMatch(t){
 }
 
 /* ============ NAVEGACIÓN ============ */
-const NAMES=['profe','jtemas','jugar','reto','home','subject','repaso','slides','bancos','banco','topic','apuntes','esquema','ejercicios','test','tarjetas','juegos','metodos'];
+const NAMES=['retomates','profe','jtemas','jugar','reto','home','subject','repaso','slides','bancos','banco','topic','apuntes','esquema','ejercicios','test','tarjetas','juegos','metodos'];
 function render(){
   app.innerHTML=V[S.view]();AFTER[S.view]?.();
   const mini=$('mini'),mb=$('mbub');
